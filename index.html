@@ -3,1190 +3,1674 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Πύλη Εργασίας & Μεροκάματου</title>
+    <title>Υπολογιστής Αποδοχών - Διαχείριση Εργασιών</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Google Fonts (Plus Jakarta Sans & Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        }
+        .pin-input::-webkit-outer-spin-button,
+        .pin-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .pin-input {
+            -moz-appearance: textfield;
         }
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen text-slate-800">
+<body class="bg-slate-900 min-h-screen text-slate-100 selection:bg-indigo-500 selection:text-white">
 
-    <!-- TOP NAVIGATION BAR -->
-    <nav class="bg-white border-b border-slate-200 sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center gap-3">
-                    <div class="bg-indigo-600 text-white p-2 rounded-xl">
-                        <i data-lucide="briefcase" class="w-6 h-6"></i>
-                    </div>
-                    <span class="font-extrabold text-lg sm:text-xl text-slate-900 tracking-tight">WorkFlow Pro</span>
+    <!-- LOCK SCREEN (Εμφανίζεται αν έχει οριστεί PIN και είναι κλειδωμένο) -->
+    <div id="lockScreen" class="fixed inset-0 bg-slate-950 z-50 flex flex-col items-center justify-center p-4 hidden">
+        <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl text-center space-y-8">
+            <div class="flex flex-col items-center space-y-3">
+                <div class="w-16 h-16 bg-red-500/10 text-red-500 rounded-2xl flex items-center justify-center border border-red-500/20">
+                    <i data-lucide="lock" class="w-8 h-8"></i>
                 </div>
-                
-                <!-- View Switcher Tabs -->
-                <div class="flex items-center gap-2">
-                    <button id="tabEmployerBtn" onclick="switchTab('employer')" 
-                        class="px-3 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-bold rounded-xl transition duration-150 flex items-center gap-2 bg-indigo-50 text-indigo-700">
-                        <i data-lucide="shield-alert" class="w-4 h-4"></i>
-                        Πάνελ Εργοδότη
-                    </button>
-                    <button id="tabEmployeeBtn" onclick="switchTab('employee')" 
-                        class="px-3 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-bold rounded-xl transition duration-150 flex items-center gap-2 text-slate-600 hover:bg-slate-100">
-                        <i data-lucide="users" class="w-4 h-4"></i>
-                        Πύλη Εργαζομένου
-                    </button>
-                </div>
+                <h2 class="text-2xl font-extrabold tracking-tight text-white">Σύστημα Κλειδωμένο</h2>
+                <p class="text-slate-400 text-sm">Εισάγετε το 4ψήφιο PIN για πρόσβαση στα δεδομένα σας</p>
+            </div>
+
+            <!-- PIN Dot Indicators -->
+            <div class="flex justify-center gap-4 my-4">
+                <span id="pinDot0" class="w-4 h-4 rounded-full border-2 border-slate-700 bg-transparent transition-all duration-150"></span>
+                <span id="pinDot1" class="w-4 h-4 rounded-full border-2 border-slate-700 bg-transparent transition-all duration-150"></span>
+                <span id="pinDot2" class="w-4 h-4 rounded-full border-2 border-slate-700 bg-transparent transition-all duration-150"></span>
+                <span id="pinDot3" class="w-4 h-4 rounded-full border-2 border-slate-700 bg-transparent transition-all duration-150"></span>
+            </div>
+
+            <!-- Virtual Keypad for Mobile and Quick Input -->
+            <div class="grid grid-cols-3 gap-3 max-w-[280px] mx-auto">
+                <button onclick="pressPinKey('1')" class="h-14 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded-xl font-bold text-lg text-white transition">1</button>
+                <button onclick="pressPinKey('2')" class="h-14 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded-xl font-bold text-lg text-white transition">2</button>
+                <button onclick="pressPinKey('3')" class="h-14 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded-xl font-bold text-lg text-white transition">3</button>
+                <button onclick="pressPinKey('4')" class="h-14 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded-xl font-bold text-lg text-white transition">4</button>
+                <button onclick="pressPinKey('5')" class="h-14 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded-xl font-bold text-lg text-white transition">5</button>
+                <button onclick="pressPinKey('6')" class="h-14 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded-xl font-bold text-lg text-white transition">6</button>
+                <button onclick="pressPinKey('7')" class="h-14 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded-xl font-bold text-lg text-white transition">7</button>
+                <button onclick="pressPinKey('8')" class="h-14 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded-xl font-bold text-lg text-white transition">8</button>
+                <button onclick="pressPinKey('9')" class="h-14 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded-xl font-bold text-lg text-white transition">9</button>
+                <button onclick="clearPin()" class="h-14 bg-slate-800 text-slate-400 hover:bg-slate-700 active:bg-slate-600 rounded-xl text-xs font-bold uppercase transition">Clear</button>
+                <button onclick="pressPinKey('0')" class="h-14 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded-xl font-bold text-lg text-white transition">0</button>
+                <button onclick="backspacePin()" class="h-14 bg-slate-800 text-slate-400 hover:bg-slate-700 active:bg-slate-600 rounded-xl flex items-center justify-center transition">
+                    <i data-lucide="delete" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="pt-4 border-t border-slate-800">
+                <button onclick="showRecoveryModal()" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold underline decoration-dotted">
+                    Ξέχασα το PIN / Ανάκτηση με Φράση Κλειδί
+                </button>
             </div>
         </div>
-    </nav>
+    </div>
 
-    <!-- MAIN CONTENT -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
-        <!-- ============================================== -->
-        <!-- EMPLOYER VIEW -->
-        <!-- ============================================== -->
-        <div id="employerView" class="space-y-8">
-            
-            <!-- Welcome Info -->
-            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 class="text-2xl font-extrabold text-slate-900">Διαχείριση Προσωπικού & Βαρδιών</h1>
-                    <p class="text-slate-500 text-sm mt-1">Δημιουργήστε προφίλ εργαζομένων (με υποστήριξη 1 ή 2 δουλειών), εγκρίνετε ώρες και δείτε τη συνολική μισθοδοσία.</p>
+    <!-- MAIN APP WRAPPER -->
+    <div id="appContainer">
+        <!-- TOP NAVIGATION BAR -->
+        <nav class="bg-slate-950 border-b border-slate-800 sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <!-- Brand & Title -->
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('dashboard')">
+                        <div class="bg-indigo-600 text-white p-2.5 rounded-2xl shadow-lg shadow-indigo-600/20">
+                            <i data-lucide="calculator" class="w-6 h-6"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="font-black text-lg sm:text-xl text-white tracking-tight leading-tight">ΥΠΟΛΟΓΙΣΤΗΣ ΑΠΟΔΟΧΩΝ</span>
+                            <span class="text-[10px] text-indigo-400 font-bold tracking-widest uppercase">Έκδοση Premium Pro</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Global Actions / Lock Status -->
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <button onclick="lockAppManually()" id="quickLockBtn" class="hidden p-2 text-slate-400 hover:text-red-400 hover:bg-slate-900 rounded-xl transition-colors" title="Κλείδωμα Εφαρμογής">
+                            <i data-lucide="lock" class="w-5 h-5"></i>
+                        </button>
+                        <button onclick="switchView('consolidated')" class="px-3 py-2 text-xs sm:text-sm font-bold rounded-xl transition duration-150 flex items-center gap-1.5 bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-200">
+                            <i data-lucide="line-chart" class="w-4 h-4 text-emerald-500"></i>
+                            <span class="hidden sm:inline">Συγκεντρωτική</span> Αναφορά
+                        </button>
+                        <button onclick="switchView('settings')" class="p-2 bg-slate-900 border border-slate-800 text-slate-300 hover:text-white rounded-xl transition" title="Ρυθμίσεις & Backup">
+                            <i data-lucide="settings" class="w-5 h-5"></i>
+                        </button>
+                    </div>
                 </div>
-                <div class="flex gap-3">
-                    <div class="bg-indigo-50 border border-indigo-100 rounded-xl px-4 py-2.5 text-center">
-                        <span class="block text-xs text-indigo-600 font-bold uppercase tracking-wider">Ενεργοί Εργαζόμενοι</span>
-                        <span id="statTotalEmployees" class="text-xl font-extrabold text-indigo-950">0</span>
+            </div>
+        </nav>
+
+        <!-- PAGE CONTENT CONTAINER -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+            <!-- ============================================== -->
+            <!-- VIEW: DASHBOARD (ΑΡΧΙΚΗ ΣΕΛΙΔΑ) -->
+            <!-- ============================================== -->
+            <div id="viewDashboard" class="space-y-8">
+                <!-- Hero & Intro -->
+                <div class="bg-gradient-to-br from-indigo-950/80 via-slate-900 to-slate-900 p-8 rounded-3xl border border-indigo-500/10 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="space-y-2 max-w-2xl">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-full">
+                            <span class="w-2 h-2 bg-emerald-500 rounded-full animate-ping"></span>
+                            Ενεργό Σύστημα Διαχείρισης
+                        </span>
+                        <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+                            Ολοκληρωμένος Έλεγχος των Εσόδων σας
+                        </h1>
+                        <p class="text-slate-400 text-sm sm:text-base">
+                            Προσθέστε τις εργασίες, τις υπερωρίες, τα μεροκάματά σας ή τις εργολαβίες σας. Όλα τα δεδομένα αποθηκεύονται με ασφάλεια στη συσκευή σας.
+                        </p>
+                    </div>
+
+                    <!-- Add Job Centerpiece Trigger Button -->
+                    <div class="flex-shrink-0">
+                        <button onclick="openAddJobModal()" class="w-full md:w-auto px-8 py-5 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-extrabold rounded-2xl shadow-lg shadow-indigo-600/30 transition duration-150 flex items-center justify-center gap-3 text-base group">
+                            <div class="p-1 bg-white/10 rounded-lg group-hover:rotate-90 transition-transform duration-200">
+                                <i data-lucide="plus" class="w-5 h-5"></i>
+                            </div>
+                            ΠΡΟΣΘΗΚΗ ΕΡΓΑΣΙΑΣ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Jobs Grid -->
+                <div class="space-y-4">
+                    <h2 class="text-lg font-bold text-slate-300 flex items-center gap-2">
+                        <i data-lucide="briefcase" class="text-indigo-400 w-5 h-5"></i>
+                        Οι Εργασίες μου (<span id="activeJobsCount">0</span>)
+                    </h2>
+                    
+                    <div id="jobsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Dynamic job cards or empty state template -->
+                    </div>
+                </div>
+
+                <!-- Security Quick Set Promo Banner if No PIN is setup -->
+                <div id="securityPromoBanner" class="bg-gradient-to-r from-red-950/40 to-slate-900 p-6 rounded-2xl border border-red-500/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-4">
+                        <div class="bg-red-500/10 text-red-400 p-3 rounded-xl border border-red-500/20">
+                            <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white text-base">Θωρακίστε τα οικονομικά σας δεδομένα</h4>
+                            <p class="text-xs text-slate-400 mt-1">Ορίστε ένα 4ψήφιο PIN για να αποτρέψετε την πρόσβαση τρίτων στα έσοδα και τις εργασίες σας.</p>
+                        </div>
+                    </div>
+                    <button onclick="switchView('settings')" class="w-full sm:w-auto px-4 py-2 bg-red-950/60 hover:bg-red-900/40 text-red-200 hover:text-white border border-red-500/30 font-bold rounded-xl transition text-xs uppercase tracking-wider">
+                        Ορισμος PIN
+                    </button>
+                </div>
+            </div>
+
+
+            <!-- ============================================== -->
+            <!-- VIEW: DYNAMIC JOB DETAIL (ΣΕΛΙΔΑ ΕΡΓΑΣΙΑΣ) -->
+            <!-- ============================================== -->
+            <div id="viewJobDetail" class="space-y-8 hidden">
+                <!-- Job Header -->
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <button onclick="switchView('dashboard')" class="p-1.5 hover:bg-slate-900 text-slate-400 hover:text-white rounded-lg transition mr-2">
+                                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                            </button>
+                            <span id="detailJobBadge" class="px-2.5 py-0.5 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-bold rounded-md">--</span>
+                        </div>
+                        <h2 id="detailJobName" class="text-2xl font-black text-white mt-2">--</h2>
+                        <p id="detailJobType" class="text-slate-400 text-sm">--</p>
+                    </div>
+
+                    <div class="flex items-center gap-2 self-end md:self-center">
+                        <button onclick="triggerDeleteJob()" class="px-4 py-2.5 bg-red-950/60 hover:bg-red-900 text-red-200 border border-red-500/20 font-bold rounded-xl transition text-xs flex items-center gap-2">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            Διαγραφή Εργασίας
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Job Configuration / Rates -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Left: Configuration Form (Hourly/Piece Rate, Overtime settings) -->
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 h-fit space-y-6">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
+                            <i data-lucide="sliders" class="text-indigo-400 w-5 h-5"></i>
+                            Παράμετροι Υπολογισμού
+                        </h3>
+
+                        <!-- Hourly Work Fields -->
+                        <div id="cfgHourlyContainer" class="space-y-4 hidden">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Ωρομίσθιο (€/ώρα)</label>
+                                <div class="relative">
+                                    <input type="number" id="cfgHourlyRate" step="0.01" min="0" oninput="saveCurrentJobConfig()" class="w-full pl-3 pr-10 py-2.5 bg-slate-900 border border-slate-800 rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm text-white">
+                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm font-bold">€</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Ωρομίσθιο Υπερωρίας (€/ώρα)</label>
+                                <div class="relative">
+                                    <input type="number" id="cfgOvertimeRate" step="0.01" min="0" oninput="saveCurrentJobConfig()" class="w-full pl-3 pr-10 py-2.5 bg-slate-900 border border-slate-800 rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm text-white">
+                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm font-bold">€</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Υπερωρία μετά από (Ώρες/Ημέρα)</label>
+                                <div class="relative">
+                                    <input type="number" id="cfgOvertimeThreshold" step="0.5" min="1" oninput="saveCurrentJobConfig()" class="w-full pl-3 pr-12 py-2.5 bg-slate-900 border border-slate-800 rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm text-white">
+                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs font-bold">Ώρες</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Piece / Meter Work Fields -->
+                        <div id="cfgPieceContainer" class="space-y-4 hidden">
+                            <div>
+                                <label id="cfgUnitRateLabel" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Τιμή ανά Μονάδα / Μέτρο</label>
+                                <div class="relative">
+                                    <input type="number" id="cfgUnitRate" step="0.01" min="0" oninput="saveCurrentJobConfig()" class="w-full pl-3 pr-10 py-2.5 bg-slate-900 border border-slate-800 rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm text-white">
+                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm font-bold">€</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contract Work Fields -->
+                        <div id="cfgContractContainer" class="space-y-4 hidden">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Συνολικό Ποσό Εργολαβίας</label>
+                                <div class="relative">
+                                    <input type="number" id="cfgContractValue" step="1" min="0" oninput="saveCurrentJobConfig()" class="w-full pl-3 pr-10 py-2.5 bg-slate-900 border border-slate-800 rounded-xl focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm text-white">
+                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm font-bold">€</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 bg-indigo-500/5 rounded-xl border border-indigo-500/10 text-xs text-indigo-400 leading-relaxed flex items-start gap-2">
+                            <i data-lucide="info" class="w-4 h-4 flex-shrink-0 mt-0.5"></i>
+                            Οι αλλαγές στις παραμέτρους εφαρμόζονται αυτόματα στον υπολογισμό των νέων και υφιστάμενων καταχωρήσεων αυτής της εργασίας.
+                        </div>
+                    </div>
+
+                    <!-- Right / Dynamic Shift Entry -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <!-- Stats Block -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 flex items-center justify-between">
+                                <div>
+                                    <span id="detailStatLabel1" class="text-slate-400 text-xs font-bold uppercase tracking-wider">Συνολικές Ώρες</span>
+                                    <h3 id="detailStatVal1" class="text-2xl font-black text-white mt-1">0.00</h3>
+                                </div>
+                                <div class="bg-indigo-500/10 text-indigo-400 p-3 rounded-xl">
+                                    <i data-lucide="clock" class="w-6 h-6"></i>
+                                </div>
+                            </div>
+                            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 flex items-center justify-between">
+                                <div>
+                                    <span id="detailStatLabel2" class="text-slate-400 text-xs font-bold uppercase tracking-wider">Συνολικές Αποδοχές</span>
+                                    <h3 id="detailStatVal2" class="text-2xl font-black text-emerald-400 mt-1">0.00 €</h3>
+                                </div>
+                                <div class="bg-emerald-500/10 text-emerald-400 p-3 rounded-xl">
+                                    <i data-lucide="wallet" class="w-6 h-6"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data Logger Form -->
+                        <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-3 mb-5">
+                                <i data-lucide="calendar-plus" class="text-emerald-400 w-5 h-5"></i>
+                                Καταγραφή Νέας Εισαγωγής
+                            </h3>
+
+                            <form id="shiftEntryForm" class="space-y-4" onsubmit="handleNewEntrySubmit(event)">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <!-- Date Dropdowns Wrapper (Optimized for Fast Selection) -->
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ημερομηνία</label>
+                                        <div class="grid grid-cols-3 gap-2">
+                                            <select id="entryDay" class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:border-indigo-500"></select>
+                                            <select id="entryMonth" class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:border-indigo-500"></select>
+                                            <select id="entryYear" class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:border-indigo-500"></select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Conditional Value Fields Based on Job Type -->
+                                    <div id="entryTimeContainer" class="grid grid-cols-2 gap-2 sm:col-span-1">
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Έναρξη</label>
+                                            <input type="time" id="entryStartTime" required value="08:00" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:border-indigo-500">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Λήξη</label>
+                                            <input type="time" id="entryEndTime" required value="16:00" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:border-indigo-500">
+                                        </div>
+                                    </div>
+
+                                    <div id="entryPieceContainer" class="hidden sm:col-span-1">
+                                        <label id="entryPieceLabel" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ποσότητα</label>
+                                        <input type="number" id="entryPieceCount" step="0.01" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:border-indigo-500">
+                                    </div>
+
+                                    <div id="entryContractContainer" class="hidden sm:col-span-1">
+                                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ποσό Πληρωμής / Προκαταβολής</label>
+                                        <div class="relative">
+                                            <input type="number" id="entryContractPayout" step="1" class="w-full pl-3 pr-8 bg-slate-900 border border-slate-800 rounded-xl py-2 text-sm text-white focus:border-indigo-500">
+                                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs">€</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Σημειώσεις / Παρατηρήσεις (Προαιρετικό)</label>
+                                    <input type="text" id="entryNotes" placeholder="π.χ. Υπερωριακή απασχόληση, έξτρα εργασία κτλ" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-600 focus:border-indigo-500">
+                                </div>
+
+                                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 text-xs uppercase tracking-wider shadow-lg shadow-emerald-600/10">
+                                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                    Καταγραφή Ημερομισθίου / Εισαγωγής
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Table for current job -->
+                <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
+                    <div class="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-900/40">
+                        <div>
+                            <h3 class="text-base font-bold text-white">Ιστορικό Καταγραφών</h3>
+                            <p class="text-slate-400 text-xs mt-1">Αναλυτικός πίνακας ανά ημέρα</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-900/60 border-b border-slate-800 text-slate-400 text-[10px] font-bold uppercase tracking-wider">
+                                    <th class="py-3 px-5">Ημερομηνία</th>
+                                    <th id="thDetailCol2" class="py-3 px-5">Λεπτομέρειες / Ωράριο</th>
+                                    <th id="thDetailCol3" class="py-3 px-5 text-center">Ώρες / Ποσότητα</th>
+                                    <th class="py-3 px-5 text-right">Αποδοχές</th>
+                                    <th class="py-3 px-5 text-center">Ενέργεια</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detailHistoryTableBody" class="divide-y divide-slate-800 text-sm text-slate-300">
+                                <!-- Dynamic entries -->
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
 
-            <!-- Employer Grid -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                
-                <!-- Left: Employee Management & Fast Shift Input -->
-                <div class="lg:col-span-1 space-y-6">
-                    
-                    <!-- 1. Add Employee Form -->
-                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-                        <h2 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2 border-b pb-3">
-                            <i data-lucide="user-plus" class="text-indigo-600 w-5 h-5"></i>
-                            Προσθήκη Εργαζομένου
+
+            <!-- ============================================== -->
+            <!-- VIEW: CONSOLIDATED REPORT (ΣΥΓΚΕΝΤΡΩΤΙΚΗ ΑΝΑΦΟΡΑ) -->
+            <!-- ============================================== -->
+            <div id="viewConsolidated" class="space-y-8 hidden">
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-white flex items-center gap-2">
+                            <i data-lucide="line-chart" class="text-emerald-400 w-6 h-6"></i>
+                            Συγκεντρωτική Αναφορά
                         </h2>
-                        
-                        <form id="employeeForm" class="space-y-4">
-                            <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Ονοματεπώνυμο</label>
-                                <input type="text" id="newEmpName" required placeholder="π.χ. Νίκος Παπαδόπουλος" 
-                                    class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-sm">
-                            </div>
-
-                            <!-- Job 1 Configuration -->
-                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-3">
-                                <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">1η Δουλειά / Πόστο</span>
-                                <div>
-                                    <label class="block text-xs text-slate-500 mb-1">Τίτλος / Θέση</label>
-                                    <input type="text" id="empJob1Name" required placeholder="π.χ. Σερβιτόρος - Πρωινό" 
-                                        class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs">
-                                </div>
-                                <div>
-                                    <label class="block text-xs text-slate-500 mb-1">Ωρομίσθιο (€/ώρα)</label>
-                                    <input type="number" id="empJob1Rate" step="0.01" min="0" required placeholder="π.k. 8.50" 
-                                        class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs">
-                                </div>
-                            </div>
-
-                            <!-- Job 2 Toggle -->
-                            <div class="flex items-center justify-between px-1">
-                                <span class="text-xs font-bold text-slate-700">Εργάζεται και σε 2η δουλειά;</span>
-                                <label class="relative inline-flex items-center cursor-pointer">
-                                    <input type="checkbox" id="hasSecondJob" class="sr-only peer" onchange="toggleSecondJobForm()">
-                                    <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
-                                </label>
-                            </div>
-
-                            <!-- Job 2 Configuration (Hidden by default) -->
-                            <div id="job2ConfigContainer" class="hidden p-3 bg-indigo-50/50 rounded-xl border border-indigo-100/50 space-y-3">
-                                <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-teal-100 text-teal-800 px-2 py-0.5 rounded-full">2η Δουλειά / Πόστο</span>
-                                <div>
-                                    <label class="block text-xs text-slate-500 mb-1">Τίτλος / Θέση (2η)</label>
-                                    <input type="text" id="empJob2Name" placeholder="π.χ. Delivery - Βραδινό" 
-                                        class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs">
-                                </div>
-                                <div>
-                                    <label class="block text-xs text-slate-500 mb-1">Ωρομίσθιο 2ης (€/ώρα)</label>
-                                    <input type="number" id="empJob2Rate" step="0.01" min="0" placeholder="π.χ. 10.00" 
-                                        class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs">
-                                </div>
-                            </div>
-
-                            <button type="submit" 
-                                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 text-xs uppercase tracking-wider">
-                                <i data-lucide="user-plus" class="w-4 h-4"></i>
-                                Εγγραφή Εργαζομένου
-                            </button>
-                        </form>
+                        <p class="text-slate-400 text-sm mt-0.5">Ετήσια οικονομική αναφορά όλων των καταγεγραμμένων εργασιών σας</p>
                     </div>
 
-                    <!-- 2. Fast Shift Logger by Employer -->
-                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-                        <h2 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2 border-b pb-3">
-                            <i data-lucide="calendar-plus" class="text-indigo-600 w-5 h-5"></i>
-                            Καταχώρηση Βάρδιας (Εργοδότης)
-                        </h2>
-                        
-                        <form id="employerShiftForm" class="space-y-4">
-                            <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Επιλογή Εργαζομένου</label>
-                                <select id="shiftEmpSelect" required onchange="handleEmployerEmpChange()"
-                                    class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-sm">
-                                    <option value="">-- Επιλέξτε --</option>
-                                </select>
-                            </div>
-
-                            <div id="employerJobSelectContainer" class="hidden">
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Επιλογή Θέσης / Δουλειάς</label>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <label class="border border-slate-200 p-2 rounded-xl text-xs cursor-pointer flex flex-col justify-between hover:bg-slate-50 active-job-border" id="empJob1Label">
-                                        <input type="radio" name="empJobSelect" value="job1" checked class="sr-only">
-                                        <span class="font-bold text-slate-800" id="empJob1Text">Δουλειά 1</span>
-                                        <span class="text-slate-500 mt-1" id="empJob1RateText">0.00€/ω</span>
-                                    </label>
-                                    <label class="border border-slate-200 p-2 rounded-xl text-xs cursor-pointer flex flex-col justify-between hover:bg-slate-50" id="empJob2Label">
-                                        <input type="radio" name="empJobSelect" value="job2" class="sr-only">
-                                        <span class="font-bold text-slate-800" id="empJob2Text">Δουλειά 2</span>
-                                        <span class="text-slate-500 mt-1" id="empJob2RateText">0.00€/ω</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Προσέλευση</label>
-                                    <input type="time" id="empShiftIn" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Αποχώρηση</label>
-                                    <input type="time" id="empShiftOut" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Ημερομηνία</label>
-                                <input type="date" id="empShiftDate" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
-                            </div>
-
-                            <button type="submit" 
-                                class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 text-xs uppercase tracking-wider">
-                                <i data-lucide="plus" class="w-4 h-4"></i>
-                                Καταγραφή Βάρδιας
-                            </button>
-                        </form>
+                    <!-- Year Selector -->
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs text-slate-400 font-bold uppercase tracking-wider">Έτος:</label>
+                        <select id="consolidatedYearSelect" onchange="renderConsolidatedReport()" class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-sm font-bold text-white focus:outline-none">
+                            <option value="2026">2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2027">2027</option>
+                        </select>
                     </div>
-
                 </div>
 
-                <!-- Right: Shift Logs & Dynamic Summary Table -->
-                <div class="lg:col-span-2 space-y-6">
-                    
-                    <!-- Stats summary cards for Employer -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
-                            <div>
-                                <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Συνολικές Ώρες Προσωπικού</span>
-                                <h3 id="employerTotalHours" class="text-2xl font-extrabold text-slate-950 mt-1">0.00</h3>
-                            </div>
-                            <div class="bg-indigo-50 text-indigo-600 p-3 rounded-xl">
-                                <i data-lucide="clock" class="w-6 h-6"></i>
-                            </div>
+                <!-- Consolidated Stats -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 flex items-center justify-between">
+                        <div>
+                            <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Συνολικό Ετήσιο Εισόδημα</span>
+                            <h3 id="conTotalEarnings" class="text-3xl font-black text-emerald-400 mt-1">0.00 €</h3>
                         </div>
-                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
-                            <div>
-                                <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Συνολικό Κόστος Μισθοδοσίας</span>
-                                <h3 id="employerTotalPayout" class="text-2xl font-extrabold text-emerald-600 mt-1">0.00 €</h3>
-                            </div>
-                            <div class="bg-emerald-50 text-emerald-600 p-3 rounded-xl">
-                                <i data-lucide="wallet" class="w-6 h-6"></i>
-                            </div>
+                        <div class="bg-emerald-500/10 text-emerald-400 p-3 rounded-xl">
+                            <i data-lucide="banknote" class="w-6 h-6"></i>
                         </div>
                     </div>
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 flex items-center justify-between">
+                        <div>
+                            <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Συνολικές Ώρες Εργασίας</span>
+                            <h3 id="conTotalHours" class="text-3xl font-black text-white mt-1">0.00 <span class="text-sm font-normal text-slate-400">ω</span></h3>
+                        </div>
+                        <div class="bg-indigo-500/10 text-indigo-400 p-3 rounded-xl">
+                            <i data-lucide="calendar" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 flex items-center justify-between">
+                        <div>
+                            <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Ενεργές Εργολαβίες & Δουλειές</span>
+                            <h3 id="conActiveJobsCount" class="text-3xl font-black text-indigo-400 mt-1">0</h3>
+                        </div>
+                        <div class="bg-indigo-500/10 text-indigo-400 p-3 rounded-xl">
+                            <i data-lucide="award" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
 
-                    <!-- All Shifts Table -->
-                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                        <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-50/50">
+                <!-- Detailed Month-by-Month Table -->
+                <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
+                    <div class="p-6 border-b border-slate-800 bg-slate-900/40">
+                        <h3 class="text-base font-bold text-white">Μηνιαία Ανάλυση Εσόδων</h3>
+                        <p class="text-slate-400 text-xs mt-1">Ανάλυση εσόδων και ωρών ανά μήνα για το επιλεγμένο έτος</p>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-900/60 border-b border-slate-800 text-slate-400 text-[10px] font-bold uppercase tracking-wider">
+                                    <th class="py-3 px-5">Μήνας</th>
+                                    <th class="py-3 px-5 text-center">Καταγραφές</th>
+                                    <th class="py-3 px-5 text-center">Ώρες</th>
+                                    <th class="py-3 px-5 text-right">Αποδοχές</th>
+                                    <th class="py-3 px-5">Κυριότερη Εργασία (Μεγαλύτερα Έσοδα)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="consolidatedTableBody" class="divide-y divide-slate-800 text-sm text-slate-300">
+                                <!-- Dynamic monthly summaries -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- ============================================== -->
+            <!-- VIEW: SETTINGS & BACKUP (ΡΥΘΜΙΣΕΙΣ & ΑΣΦΑΛΕΙΑ) -->
+            <!-- ============================================== -->
+            <div id="viewSettings" class="space-y-8 hidden">
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800">
+                    <h2 class="text-2xl font-black text-white flex items-center gap-2">
+                        <i data-lucide="settings" class="text-indigo-400 w-6 h-6"></i>
+                        Ρυθμίσεις & Ασφάλεια
+                    </h2>
+                    <p class="text-slate-400 text-sm mt-0.5">Διαχειριστείτε την ασφάλεια των δεδομένων σας και τις λήψεις αντιγράφων</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Left: Security Credentials (PIN) -->
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-6">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
+                            <i data-lucide="shield-check" class="text-red-400 w-5 h-5"></i>
+                            Ασφάλεια PIN & Κλείδωμα
+                        </h3>
+
+                        <div class="space-y-4">
                             <div>
-                                <h2 class="text-lg font-extrabold text-slate-900">Γενικό Αρχείο Βαρδιών</h2>
-                                <p class="text-slate-500 text-xs mt-0.5">Εποπτεία και διαχείριση όλων των βαρδιών του προσωπικού.</p>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">4ψήφιο PIN</label>
+                                <input type="password" id="setPinInput" placeholder="Εισάγετε 4 νούμερα" maxlength="4" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:border-indigo-500 pin-input">
                             </div>
-                            
-                            <div class="flex flex-wrap gap-2 w-full sm:w-auto">
-                                <select id="employerFilterSelect" onchange="renderEmployerDashboard()" 
-                                    class="text-xs px-3 py-1.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500">
-                                    <option value="all">Όλοι οι Εργαζόμενοι</option>
-                                </select>
-                                <button onclick="triggerResetDatabase()" class="text-xs text-red-600 hover:text-red-700 font-semibold px-2.5 py-1.5 rounded-lg border border-red-200 hover:bg-red-50 flex items-center gap-1.5">
-                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                                    Επαναφορά
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Φράση Κλειδί Ανάκτησης (Security Question)</label>
+                                <input type="text" id="setPhraseInput" placeholder="π.χ. Το όνομα του πρώτου μου κατοικίδιου" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-600 focus:border-indigo-500">
+                                <p class="text-[10px] text-slate-500 mt-1">Χρησιμοποιείται για να επαναφέρετε το PIN σας εάν το ξεχάσετε.</p>
+                            </div>
+
+                            <div class="flex gap-2 pt-2">
+                                <button onclick="savePinSecurity()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition">
+                                    Αποθηκευση Ασφαλειας
+                                </button>
+                                <button onclick="clearPinSecurityPermanently()" id="clearSecurityBtn" class="hidden px-5 py-2.5 bg-red-950/60 hover:bg-red-900 text-red-200 border border-red-500/20 font-bold rounded-xl text-xs uppercase tracking-wider transition">
+                                    Απενεργοποιηση PIN
                                 </button>
                             </div>
                         </div>
-
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
-                                <thead>
-                                    <tr class="bg-slate-50/75 border-b border-slate-100 text-slate-500 text-[11px] font-bold uppercase tracking-wider">
-                                        <th class="py-3 px-5">Εργαζόμενος & Ημ.</th>
-                                        <th class="py-3 px-5">Θέση / Δουλειά</th>
-                                        <th class="py-3 px-5 text-center">Ωράριο</th>
-                                        <th class="py-3 px-5 text-center">Ώρες</th>
-                                        <th class="py-3 px-5 text-right">Μεροκάματο</th>
-                                        <th class="py-3 px-5 text-center">Ενέργεια</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="employerTableBody" class="divide-y divide-slate-100 text-sm">
-                                    <!-- Dynamic rows -->
-                                </tbody>
-                            </table>
-                        </div>
                     </div>
 
-                </div>
+                    <!-- Right: Backup Management -->
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-6">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
+                            <i data-lucide="database" class="text-emerald-400 w-5 h-5"></i>
+                            Αντίγραφα Ασφαλείας (Backup)
+                        </h3>
 
-            </div>
+                        <p class="text-slate-400 text-xs leading-relaxed">
+                            Η εφαρμογή αποθηκεύει τα δεδομένα σας τοπικά στη συσκευή. Συνιστάται να εξάγετε τακτικά αντίγραφα ασφαλείας, ώστε να μπορείτε να τα επαναφέρετε σε άλλη συσκευή ή πρόγραμμα περιήγησης.
+                        </p>
 
-        </div>
-
-        <!-- ============================================== -->
-        <!-- EMPLOYEE VIEW -->
-        <!-- ============================================== -->
-        <div id="employeeView" class="space-y-8 hidden">
-            
-            <!-- Welcome Info -->
-            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="space-y-1">
-                    <h1 class="text-2xl font-extrabold text-slate-900">Πύλη Δήλωσης Ώρας & Εργασίας</h1>
-                    <p class="text-slate-500 text-sm">Επιλέξτε το όνομά σας, δηλώστε τις ώρες της βάρδιάς σας και παρακολουθήστε τα δεδουλευμένα σας.</p>
-                </div>
-                
-                <!-- Select Worker Dropdown -->
-                <div class="min-w-[240px]">
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Ποιος είστε;</label>
-                    <select id="employeeActiveSelect" onchange="handleActiveEmployeeChange()"
-                        class="w-full px-3.5 py-2 border-2 border-emerald-500 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-semibold text-slate-800 text-sm bg-emerald-50/50">
-                        <option value="">-- Επιλέξτε το όνομά σας --</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Dashboard container (Visible only when an employee is selected) -->
-            <div id="employeeActiveDashboard" class="hidden space-y-8">
-                
-                <!-- Grid: Shift Logger + Personal Stats -->
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    
-                    <!-- Left: Log Shift Form -->
-                    <div class="lg:col-span-1 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm h-fit">
-                        <h2 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2 border-b pb-3">
-                            <i data-lucide="file-text" class="text-emerald-600 w-5 h-5"></i>
-                            Δήλωση Νέας Βάρδιας
-                        </h2>
-
-                        <form id="employeeShiftForm" class="space-y-4">
-                            <!-- Job Select Option (Shown dynamic if they have 2 jobs) -->
-                            <div id="employeeJobSelectSection" class="hidden">
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Ποια δουλειά κάνατε σήμερα;</label>
-                                <div class="space-y-2">
-                                    <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50" id="empSideJob1Label">
-                                        <input type="radio" name="employeeJobOption" value="job1" checked class="w-4 h-4 text-emerald-600">
-                                        <div>
-                                            <span class="block text-xs font-bold text-slate-800" id="empSideJob1Name">Δουλειά 1</span>
-                                            <span class="block text-[11px] text-slate-500" id="empSideJob1Rate">0.00€/ώρα</span>
-                                        </div>
-                                    </label>
-                                    <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50" id="empSideJob2Label">
-                                        <input type="radio" name="employeeJobOption" value="job2" class="w-4 h-4 text-emerald-600">
-                                        <div>
-                                            <span class="block text-xs font-bold text-slate-800" id="empSideJob2Name">Δουλειά 2</span>
-                                            <span class="block text-[11px] text-slate-500" id="empSideJob2Rate">0.00€/ώρα</span>
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div id="singleJobBadge" class="hidden p-3 bg-emerald-50 rounded-xl border border-emerald-100">
-                                <span class="text-xs font-bold text-emerald-800 block">Θέση Εργασίας</span>
-                                <span class="text-xs text-slate-600 mt-0.5 block" id="singleJobBadgeText">--</span>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Ώρα Έναρξης</label>
-                                    <input type="time" id="employeeShiftIn" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/10">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Ώρα Λήξης</label>
-                                    <input type="time" id="employeeShiftOut" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/10">
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Ημερομηνία</label>
-                                <input type="date" id="employeeShiftDate" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/10">
-                            </div>
-
-                            <button type="submit" 
-                                class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 text-xs uppercase tracking-wider">
-                                <i data-lucide="send" class="w-4 h-4"></i>
-                                Αποστολή & Καταγραφή
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                            <!-- Export Button -->
+                            <button onclick="exportBackupData()" class="px-4 py-3 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 hover:text-indigo-300 border border-indigo-500/20 rounded-xl font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                Εξαγωγη Backup
                             </button>
-                        </form>
-                    </div>
 
-                    <!-- Right: Personal stats and history -->
-                    <div class="lg:col-span-2 space-y-6">
-                        
-                        <!-- Personal Earnings Dashboard cards -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            
-                            <!-- Total Hours Card -->
-                            <div class="bg-slate-900 text-white p-5 rounded-2xl flex items-center justify-between">
-                                <div>
-                                    <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Σύνολο Ωρών</span>
-                                    <h4 id="personalTotalHours" class="text-2xl font-extrabold mt-1">0.00</h4>
-                                </div>
-                                <div class="bg-slate-800 text-slate-200 p-2.5 rounded-xl">
-                                    <i data-lucide="clock" class="w-5 h-5"></i>
-                                </div>
-                            </div>
-
-                            <!-- Total Earnings Card -->
-                            <div class="bg-emerald-600 text-white p-5 rounded-2xl flex items-center justify-between shadow-sm">
-                                <div>
-                                    <span class="text-emerald-100 text-xs font-bold uppercase tracking-wider">Συνολικά Έσοδα</span>
-                                    <h4 id="personalTotalEarnings" class="text-2xl font-extrabold mt-1">0.00 €</h4>
-                                </div>
-                                <div class="bg-emerald-500 text-white p-2.5 rounded-xl">
-                                    <i data-lucide="dollar-sign" class="w-5 h-5"></i>
-                                </div>
-                            </div>
-
-                            <!-- Multi-job Breakdown card -->
-                            <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-center">
-                                <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-2">Ανάλυση ανά Θέση</span>
-                                <div class="space-y-1">
-                                    <div class="flex justify-between items-center text-xs">
-                                        <span class="text-slate-600 font-medium overflow-hidden text-ellipsis whitespace-nowrap max-w-[120px]" id="breakdownJob1Name">Δουλειά 1:</span>
-                                        <span class="font-bold text-slate-900 font-mono" id="breakdownJob1Sum">0.00 €</span>
-                                    </div>
-                                    <div class="flex justify-between items-center text-xs pt-1 border-t border-slate-100" id="breakdownJob2Row">
-                                        <span class="text-slate-600 font-medium overflow-hidden text-ellipsis whitespace-nowrap max-w-[120px]" id="breakdownJob2Name">Δουλειά 2:</span>
-                                        <span class="font-bold text-slate-900 font-mono" id="breakdownJob2Sum">0.00 €</span>
-                                    </div>
-                                </div>
-                            </div>
-
+                            <!-- Import Button Trigger -->
+                            <label class="px-4 py-3 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 rounded-xl font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2 cursor-pointer text-center">
+                                <i data-lucide="upload" class="w-4 h-4"></i>
+                                Εισαγωγη Backup
+                                <input type="file" id="importFileInput" onchange="importBackupData(event)" class="hidden" accept=".json">
+                            </label>
                         </div>
 
-                        <!-- Personal Shift History Table -->
-                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                            <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                                <div>
-                                    <h3 class="text-base font-bold text-slate-900">Το Ιστορικό μου</h3>
-                                    <p class="text-slate-400 text-xs">Λίστα με τις δικές σας βάρδιες που έχουν καταγραφεί.</p>
-                                </div>
-                            </div>
-
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-left border-collapse">
-                                    <thead>
-                                        <tr class="bg-slate-50 border-b border-slate-100 text-slate-500 text-[10px] font-bold uppercase tracking-wider">
-                                            <th class="py-3 px-5">Ημερομηνία</th>
-                                            <th class="py-3 px-5">Θέση / Δουλειά</th>
-                                            <th class="py-3 px-5 text-center">Ώρες</th>
-                                            <th class="py-3 px-5 text-center">Ωρομίσθιο</th>
-                                            <th class="py-3 px-5 text-right">Μεροκάματο</th>
-                                            <th class="py-3 px-5 text-center">Ενέργεια</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="personalTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
-                                        <!-- Dynamic entries -->
-                                    </tbody>
-                                </table>
-                            </div>
+                        <div class="pt-4 border-t border-slate-800">
+                            <button onclick="triggerFullReset()" class="w-full px-4 py-2.5 bg-red-950/40 hover:bg-red-950 border border-red-500/20 text-red-400 hover:text-white rounded-xl text-xs font-bold uppercase transition">
+                                Ολικη Διαγραφη ολων των δεδομενων
+                            </button>
                         </div>
-
                     </div>
-
-                </div>
-
-            </div>
-
-            <!-- Placeholder if no worker is selected -->
-            <div id="employeeSelectPlaceholder" class="bg-white rounded-2xl border border-slate-100 p-12 text-center shadow-sm">
-                <div class="flex flex-col items-center justify-center max-w-sm mx-auto">
-                    <div class="bg-emerald-50 text-emerald-600 p-4 rounded-full mb-4">
-                        <i data-lucide="user-check" class="w-8 h-8"></i>
-                    </div>
-                    <h3 class="text-lg font-bold text-slate-900">Επιλέξτε το Προφίλ σας</h3>
-                    <p class="text-slate-500 text-sm mt-1.5">Για να δείτε τις βάρδιές σας και να προσθέσετε ώρες, παρακαλώ επιλέξτε το όνομά σας από το μενού επάνω δεξιά.</p>
                 </div>
             </div>
 
+        </main>
+    </div>
+
+
+    <!-- ============================================== -->
+    <!-- MODAL: ADD JOB (ΠΡΟΣΘΗΚΗ ΕΡΓΑΣΙΑΣ) -->
+    <!-- ============================================== -->
+    <div id="addJobModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl transform scale-95 transition-all duration-200">
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <h3 class="text-xl font-extrabold text-white">Προσθήκη Νέας Εργασίας</h3>
+                    <p class="text-slate-400 text-xs mt-1">Δημιουργήστε ένα νέο προφίλ για να παρακολουθείτε τα έσοδά σας.</p>
+                </div>
+                <button onclick="closeAddJobModal()" class="p-1 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="addJobForm" onsubmit="handleAddJobSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Επωνυμία Επιχείρησης / Εργοδότη</label>
+                    <input type="text" id="jobBusinessName" required placeholder="π.χ. Ξενοδοχείο Ακροπόλ, Ιδιώτης κτλ" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Είδος / Θέση Εργασίας</label>
+                    <input type="text" id="jobBusinessType" required placeholder="π.χ. Σερβιτόρος, Ελαιοχρωματιστής, Υδραυλικός" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Τρόπος Υπολογισμού Αμοιβής</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="border-2 border-indigo-500 bg-indigo-500/5 p-3 rounded-xl cursor-pointer flex flex-col justify-between hover:bg-slate-800" id="optHourlyLabel">
+                            <input type="radio" name="jobPayType" value="hourly" checked class="sr-only" onchange="updatePayTypeUI()">
+                            <span class="font-extrabold text-white text-xs">Με την Ώρα / Ωρομίσθιο</span>
+                            <span class="text-[10px] text-slate-400 mt-1">Υπολογισμός με έναρξη/λήξη και υπερωρίες.</span>
+                        </label>
+                        <label class="border border-slate-800 p-3 rounded-xl cursor-pointer flex flex-col justify-between hover:bg-slate-800" id="optPieceLabel">
+                            <input type="radio" name="jobPayType" value="piece" class="sr-only" onchange="updatePayTypeUI()">
+                            <span class="font-extrabold text-white text-xs">Με το Τεμάχιο / Μέτρο</span>
+                            <span class="text-[10px] text-slate-400 mt-1">Υπολογισμός βάσει παραχθείσας ποσότητας.</span>
+                        </label>
+                        <label class="border border-slate-800 p-3 rounded-xl cursor-pointer flex flex-col justify-between hover:bg-slate-800 col-span-2" id="optContractLabel">
+                            <input type="radio" name="jobPayType" value="contract" class="sr-only" onchange="updatePayTypeUI()">
+                            <span class="font-extrabold text-white text-xs">Εργολαβία / Κατ' αποκοπή</span>
+                            <span class="text-[10px] text-slate-400 mt-1">Συμφωνημένο συνολικό ποσό έργου με τμηματικές πληρωμές.</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Custom Unit Label for Piece mode (hidden by default) -->
+                <div id="pieceUnitNameContainer" class="hidden">
+                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Ονομασία Μονάδας (π.χ. Τεμάχιο, Μέτρο, Κιλό)</label>
+                    <input type="text" id="jobUnitName" placeholder="π.χ. Τεμάχιο" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-600 focus:border-indigo-500">
+                </div>
+
+                <div class="flex justify-end gap-2 mt-6">
+                    <button type="button" onclick="closeAddJobModal()" class="px-4 py-2.5 text-xs font-bold text-slate-400 hover:text-white rounded-xl transition">
+                        Ακύρωση
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-lg shadow-indigo-600/20">
+                        Δημιουργια Εργασιας
+                    </button>
+                </div>
+            </form>
         </div>
+    </div>
 
-    </main>
 
-    <!-- CUSTOM CONFIRMATION MODAL -->
-    <div id="customConfirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform scale-95 transition-transform duration-200">
+    <!-- ============================================== -->
+    <!-- MODAL: FORGOT / RECOVER PIN -->
+    <!-- ============================================== -->
+    <div id="recoveryModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-6">
+            <div class="flex flex-col items-center">
+                <div class="w-12 h-12 bg-indigo-500/10 text-indigo-400 rounded-xl flex items-center justify-center border border-indigo-500/20 mb-3">
+                    <i data-lucide="key-round" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">Ανάκτηση Κωδικού PIN</h3>
+                <p class="text-xs text-slate-400 mt-1">Εισάγετε τη Φράση Κλειδί που ορίσατε κατά τη δημιουργία του PIN.</p>
+            </div>
+
+            <div class="space-y-4">
+                <input type="text" id="recoveryAnswerInput" placeholder="Εισάγετε τη Φράση Κλειδί" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:border-indigo-500">
+                
+                <div id="recoveryErrorMsg" class="text-xs text-red-400 hidden">Η φράση κλειδί είναι εσφαλμένη. Δοκιμάστε ξανά.</div>
+            </div>
+
+            <div class="flex gap-2">
+                <button onclick="closeRecoveryModal()" class="w-1/2 px-4 py-2.5 bg-slate-850 hover:bg-slate-800 text-slate-300 font-bold rounded-xl text-xs transition">
+                    Ακύρωση
+                </button>
+                <button onclick="attemptRecovery()" class="w-1/2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-xs transition">
+                    Επαλήθευση
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ============================================== -->
+    <!-- MODAL: CUSTOM CONFIRMATION (ΕΠΙΒΕΒΑΙΩΣΗ) -->
+    <!-- ============================================== -->
+    <div id="customConfirmModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl transform scale-95 transition-all duration-150">
             <div class="flex items-start gap-4">
-                <div class="bg-red-50 text-red-600 p-3 rounded-xl flex-shrink-0" id="modalIconContainer">
+                <div class="bg-red-500/10 text-red-500 p-3 rounded-xl border border-red-500/20 flex-shrink-0" id="modalIconContainer">
                     <i data-lucide="alert-triangle" class="w-6 h-6"></i>
                 </div>
                 <div>
-                    <h3 class="text-lg font-bold text-slate-950" id="confirmModalTitle">Επιβεβαίωση</h3>
-                    <p class="text-slate-600 text-sm mt-1.5" id="confirmModalMessage">Είστε σίγουροι ότι θέλετε να προχωρήσετε;</p>
+                    <h3 class="text-lg font-bold text-white" id="confirmModalTitle">Επιβεβαίωση</h3>
+                    <p class="text-slate-400 text-sm mt-1.5" id="confirmModalMessage">Είστε σίγουροι ότι θέλετε να προχωρήσετε;</p>
                 </div>
             </div>
             <div class="flex justify-end gap-2 mt-6">
-                <button id="confirmCancelBtn" class="px-4 py-2 text-xs font-bold text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition">
+                <button id="confirmCancelBtn" class="px-4 py-2.5 text-xs font-bold text-slate-400 hover:text-white rounded-xl transition">
                     Ακύρωση
                 </button>
-                <button id="confirmConfirmBtn" class="px-4 py-2 text-xs font-bold bg-red-600 hover:bg-red-700 text-white rounded-xl transition shadow-sm">
-                    Ναι, Διαγραφή
+                <button id="confirmConfirmBtn" class="px-5 py-2.5 text-xs font-bold bg-red-600 hover:bg-red-500 text-white rounded-xl transition shadow-lg shadow-red-600/10">
+                    Επιβεβαίωση
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- TOAST NOTIFICATION -->
-    <div id="toast" class="fixed bottom-5 right-5 bg-slate-950 text-white px-4 py-3.5 rounded-xl shadow-2xl flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50">
-        <i id="toastIcon" data-lucide="info" class="w-5 h-5"></i>
-        <span id="toastMessage" class="text-xs sm:text-sm font-medium"></span>
+
+    <!-- ============================================== -->
+    <!-- TOAST NOTIFICATION (ΜΗΝΥΜΑΤΑ) -->
+    <!-- ============================================== -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-950 border border-slate-800 text-white px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50">
+        <div class="p-1.5 bg-indigo-500/10 text-indigo-400 rounded-lg" id="toastIconContainer">
+            <i id="toastIcon" data-lucide="info" class="w-5 h-5"></i>
+        </div>
+        <span id="toastMessage" class="text-xs sm:text-sm font-semibold"></span>
     </div>
 
-    <!-- JAVASCRIPT CODE -->
+
+    <!-- ============================================== -->
+    <!-- SYSTEM JAVASCRIPT -->
+    <!-- ============================================== -->
     <script>
-        // --- 1. CONFIGURATION & MOCK DATA SETUP ---
-        const MOCK_EMPLOYEES = [
-            {
-                id: "emp-1",
-                name: "Νίκος Παπαδόπουλος",
-                job1Name: "Πρωινή Υποστήριξη",
-                job1Rate: 9.50,
-                job2Active: true,
-                job2Name: "Βραδινό Delivery",
-                job2Rate: 11.50
-            },
-            {
-                id: "emp-2",
-                name: "Μαρία Κωνσταντίνου",
-                job1Name: "Γραμματεία",
-                job1Rate: 8.50,
-                job2Active: false,
-                job2Name: "",
-                job2Rate: 0
+        // --- 1. GLOBAL STATE & SCHEMAS ---
+        let state = {
+            jobs: [],
+            security: {
+                hasPin: false,
+                pinHash: "",
+                recoveryPhrase: "",
+                isLocked: false
             }
-        ];
+        };
 
-        const MOCK_SHIFTS = [
-            {
-                id: "shift-1",
-                employeeId: "emp-1",
-                employeeName: "Νίκος Παπαδόπουλος",
-                jobType: "job1",
-                jobName: "Πρωινή Υποστήριξη",
-                rate: 9.50,
-                checkIn: "08:00",
-                checkOut: "16:00",
-                date: "2026-06-10",
-                hours: 8.0,
-                earnings: 76.0
-            },
-            {
-                id: "shift-2",
-                employeeId: "emp-1",
-                employeeName: "Νίκος Παπαδόπουλος",
-                jobType: "job2",
-                jobName: "Βραδινό Delivery",
-                rate: 11.50,
-                checkIn: "19:00",
-                checkOut: "00:30",
-                date: "2026-06-11",
-                hours: 5.5,
-                earnings: 63.25
-            },
-            {
-                id: "shift-3",
-                employeeId: "emp-2",
-                employeeName: "Μαρία Κωνσταντίνου",
-                jobType: "job1",
-                jobName: "Γραμματεία",
-                rate: 8.50,
-                checkIn: "09:00",
-                checkOut: "17:00",
-                date: "2026-06-12",
-                hours: 8.0,
-                earnings: 68.0
+        let currentView = 'dashboard';
+        let selectedJobId = null;
+        let pendingAction = null; 
+        let currentPinAttempt = "";
+
+        // Default mock items for empty database demonstration
+        const MOCK_STATE = {
+            jobs: [
+                {
+                    id: "job-1",
+                    businessName: "Αφοί Παπαδόπουλοι Ο.Ε.",
+                    businessType: "Τεχνική Υποστήριξη",
+                    payType: "hourly",
+                    hourlyRate: 10.00,
+                    overtimeRate: 15.00,
+                    overtimeThreshold: 8.0,
+                    unitName: "",
+                    unitRate: 0,
+                    totalContractValue: 0,
+                    entries: [
+                        { id: "e-1", date: "2026-06-10", startTime: "08:00", endTime: "17:00", hours: 9.0, earned: 95.0, unitsCount: 0, contractPayout: 0, notes: "Κανονικό ωράριο + 1 ώρα υπερωρία" },
+                        { id: "e-2", date: "2026-06-11", startTime: "09:00", endTime: "16:00", hours: 7.0, earned: 70.0, unitsCount: 0, contractPayout: 0, notes: "Συντομότερη αποχώρηση λόγω ζέστης" }
+                    ]
+                },
+                {
+                    id: "job-2",
+                    businessName: "Κατασκευαστική 'Το Μέτρο'",
+                    businessType: "Τοποθέτηση Πλακιδίων",
+                    payType: "piece",
+                    hourlyRate: 0,
+                    overtimeRate: 0,
+                    overtimeThreshold: 0,
+                    unitName: "Τετραγωνικό Μέτρο",
+                    unitRate: 18.50,
+                    totalContractValue: 0,
+                    entries: [
+                        { id: "e-3", date: "2026-06-12", startTime: "", endTime: "", hours: 0, earned: 222.0, unitsCount: 12.0, contractPayout: 0, notes: "Σαλόνι 1ου ορόφου" }
+                    ]
+                }
+            ],
+            security: {
+                hasPin: false,
+                pinHash: "",
+                recoveryPhrase: "",
+                isLocked: false
             }
-        ];
+        };
 
-        // --- 2. GLOBAL STATE ---
-        let employees = [];
-        let shifts = [];
-        let activeTab = 'employer';
-        let pendingAction = null; // Χρησιμοποιείται για το Custom Confirm Modal
-
-        // --- 3. DOM ELEMENTS ---
-        const employerView = document.getElementById('employerView');
-        const employeeView = document.getElementById('employeeView');
-        const tabEmployerBtn = document.getElementById('tabEmployerBtn');
-        const tabEmployeeBtn = document.getElementById('tabEmployeeBtn');
-
-        // Form elements
-        const employeeForm = document.getElementById('employeeForm');
-        const newEmpName = document.getElementById('newEmpName');
-        const empJob1Name = document.getElementById('empJob1Name');
-        const empJob1Rate = document.getElementById('empJob1Rate');
-        const hasSecondJob = document.getElementById('hasSecondJob');
-        const job2ConfigContainer = document.getElementById('job2ConfigContainer');
-        const empJob2Name = document.getElementById('empJob2Name');
-        const empJob2Rate = document.getElementById('empJob2Rate');
-
-        // Employer shift inputs
-        const employerShiftForm = document.getElementById('employerShiftForm');
-        const shiftEmpSelect = document.getElementById('shiftEmpSelect');
-        const employerJobSelectContainer = document.getElementById('employerJobSelectContainer');
-        const empShiftIn = document.getElementById('empShiftIn');
-        const empShiftOut = document.getElementById('empShiftOut');
-        const empShiftDate = document.getElementById('empShiftDate');
-
-        // Employee View Controls
-        const employeeActiveSelect = document.getElementById('employeeActiveSelect');
-        const employeeActiveDashboard = document.getElementById('employeeActiveDashboard');
-        const employeeSelectPlaceholder = document.getElementById('employeeSelectPlaceholder');
-        const employeeShiftFormEl = document.getElementById('employeeShiftForm');
-        const employeeShiftIn = document.getElementById('employeeShiftIn');
-        const employeeShiftOut = document.getElementById('employeeShiftOut');
-        const employeeShiftDate = document.getElementById('employeeShiftDate');
-
-        // Modals & Toast
-        const customConfirmModal = document.getElementById('customConfirmModal');
-        const confirmModalTitle = document.getElementById('confirmModalTitle');
-        const confirmModalMessage = document.getElementById('confirmModalMessage');
-        const confirmCancelBtn = document.getElementById('confirmCancelBtn');
-        const confirmConfirmBtn = document.getElementById('confirmConfirmBtn');
-        const toast = document.getElementById('toast');
-        const toastMessage = document.getElementById('toastMessage');
-        const toastIcon = document.getElementById('toastIcon');
-
-        // Initialize today's date
-        const todayDateStr = new Date().toISOString().split('T')[0];
-        empShiftDate.value = todayDateStr;
-        employeeShiftDate.value = todayDateStr;
-
-        // --- 4. STARTUP ENGINE ---
+        // --- 2. STARTUP ---
         window.onload = function() {
             lucide.createIcons();
             loadDatabase();
-            populateEmployeeDropdowns();
-            renderEmployerDashboard();
-            renderEmployeeSelect();
+            setupDateDropdowns();
+            renderApp();
         };
 
-        // --- 5. DATA MANAGEMENT ---
+        // --- 3. DATABASE (LOCALSTORAGE) ---
         function loadDatabase() {
-            const storedEmployees = localStorage.getItem('workflow_employees');
-            const storedShifts = localStorage.getItem('workflow_shifts');
-
-            if (storedEmployees) {
-                employees = JSON.parse(storedEmployees);
+            const data = localStorage.getItem('earnings_calculator_state');
+            if (data) {
+                try {
+                    state = JSON.parse(data);
+                    // Διασφάλιση ακεραιότητας δομής
+                    if (!state.jobs) state.jobs = [];
+                    if (!state.security) state.security = { hasPin: false, pinHash: "", recoveryPhrase: "", isLocked: false };
+                } catch (e) {
+                    console.error("Σφάλμα φόρτωσης βάσης", e);
+                    state = { ...MOCK_STATE };
+                }
             } else {
-                employees = [...MOCK_EMPLOYEES];
-                localStorage.setItem('workflow_employees', JSON.stringify(employees));
-            }
-
-            if (storedShifts) {
-                shifts = JSON.parse(storedShifts);
-            } else {
-                shifts = [...MOCK_SHIFTS];
-                localStorage.setItem('workflow_shifts', JSON.stringify(shifts));
+                state = { ...MOCK_STATE };
+                saveDatabase();
             }
         }
 
         function saveDatabase() {
-            localStorage.setItem('workflow_employees', JSON.stringify(employees));
-            localStorage.setItem('workflow_shifts', JSON.stringify(shifts));
+            localStorage.setItem('earnings_calculator_state', JSON.stringify(state));
         }
 
-        function triggerResetDatabase() {
-            showConfirmModal(
-                "Επαναφορά Δεδομένων", 
-                "Είστε σίγουροι ότι θέλετε να επαναφέρετε την εφαρμογή στα αρχικά πρότυπα δεδομένα; Όλες οι δικές σας αλλαγές θα χαθούν.",
-                () => {
-                    localStorage.removeItem('workflow_employees');
-                    localStorage.removeItem('workflow_shifts');
-                    loadDatabase();
-                    populateEmployeeDropdowns();
-                    renderEmployerDashboard();
-                    handleActiveEmployeeChange();
-                    showToast("Η βάση δεδομένων επανήλθε με επιτυχία!", "success");
+        // --- 4. NAVIGATION / VIEW ROUTING ---
+        function switchView(viewName, jobId = null) {
+            // Verify lock status before navigation
+            if (state.security.hasPin && state.security.isLocked) {
+                showLockScreen();
+                return;
+            }
+
+            currentView = viewName;
+            selectedJobId = jobId;
+
+            // Hide all views
+            document.getElementById('viewDashboard').classList.add('hidden');
+            document.getElementById('viewJobDetail').classList.add('hidden');
+            document.getElementById('viewConsolidated').classList.add('hidden');
+            document.getElementById('viewSettings').classList.add('hidden');
+
+            if (viewName === 'dashboard') {
+                document.getElementById('viewDashboard').classList.remove('hidden');
+                renderDashboard();
+            } else if (viewName === 'job-detail' && jobId) {
+                document.getElementById('viewJobDetail').classList.remove('hidden');
+                renderJobDetail(jobId);
+            } else if (viewName === 'consolidated') {
+                document.getElementById('viewConsolidated').classList.remove('hidden');
+                renderConsolidatedReport();
+            } else if (viewName === 'settings') {
+                document.getElementById('viewSettings').classList.remove('hidden');
+                renderSettings();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- 5. RENDER APP STATE ---
+        function renderApp() {
+            if (state.security.hasPin && state.security.isLocked) {
+                showLockScreen();
+            } else {
+                document.getElementById('lockScreen').classList.add('hidden');
+                document.getElementById('quickLockBtn').className = state.security.hasPin ? "p-2 text-slate-400 hover:text-red-400 hover:bg-slate-900 rounded-xl transition-colors inline-block" : "hidden";
+                switchView(currentView, selectedJobId);
+            }
+        }
+
+        // --- 6. VIEW: DASHBOARD LOGIC ---
+        function renderDashboard() {
+            const grid = document.getElementById('jobsGrid');
+            grid.innerHTML = '';
+
+            document.getElementById('activeJobsCount').textContent = state.jobs.length;
+
+            if (state.jobs.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-slate-950 p-12 text-center rounded-3xl border border-slate-800 space-y-4">
+                        <div class="w-16 h-16 bg-slate-900 text-slate-500 rounded-full flex items-center justify-center mx-auto border border-slate-800">
+                            <i data-lucide="folder-open" class="w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-white text-lg">Δεν υπάρχουν εργασίες</h3>
+                            <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Πιέστε το κουμπί 'ΠΡΟΣΘΗΚΗ ΕΡΓΑΣΙΑΣ' για να ξεκινήσετε την καταγραφή των εσόδων σας.</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            state.jobs.forEach(job => {
+                let totalEarned = 0;
+                let totalHours = 0;
+
+                job.entries.forEach(e => {
+                    totalEarned += e.earned;
+                    totalHours += e.hours || 0;
+                });
+
+                // Set Badge styling based on payType
+                let badgeText = "";
+                let badgeClass = "";
+                if (job.payType === 'hourly') {
+                    badgeText = "Με την ώρα";
+                    badgeClass = "bg-indigo-500/10 text-indigo-400 border-indigo-500/20";
+                } else if (job.payType === 'piece') {
+                    badgeText = `Με το ${job.unitName || 'Κομμάτι'}`;
+                    badgeClass = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+                } else {
+                    badgeText = "Εργολαβία";
+                    badgeClass = "bg-amber-500/10 text-amber-400 border-amber-500/20";
                 }
-            );
-        }
 
-        // --- 6. VIEW NAVIGATION (TAB SWITCHING) ---
-        function switchTab(tab) {
-            activeTab = tab;
-            if (tab === 'employer') {
-                employerView.classList.remove('hidden');
-                employeeView.classList.add('hidden');
-                tabEmployerBtn.className = "px-3 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-bold rounded-xl transition duration-150 flex items-center gap-2 bg-indigo-50 text-indigo-700";
-                tabEmployeeBtn.className = "px-3 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-bold rounded-xl transition duration-150 flex items-center gap-2 text-slate-600 hover:bg-slate-100";
-                renderEmployerDashboard();
-            } else {
-                employerView.classList.add('hidden');
-                employeeView.classList.remove('hidden');
-                tabEmployerBtn.className = "px-3 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-bold rounded-xl transition duration-150 flex items-center gap-2 text-slate-600 hover:bg-slate-100";
-                tabEmployeeBtn.className = "px-3 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-bold rounded-xl transition duration-150 flex items-center gap-2 bg-emerald-50 text-emerald-700";
-                renderEmployeeSelect();
-                handleActiveEmployeeChange();
-            }
-        }
+                const card = document.createElement('div');
+                card.className = "bg-slate-950 border border-slate-800 hover:border-indigo-500/30 rounded-3xl p-6 shadow-md hover:shadow-lg transition duration-200 flex flex-col justify-between cursor-pointer space-y-6";
+                card.onclick = () => switchView('job-detail', job.id);
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-start">
+                            <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md border ${badgeClass}">
+                                ${badgeText}
+                            </span>
+                            <div class="text-slate-500 hover:text-white transition">
+                                <i data-lucide="arrow-right-circle" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-white text-lg font-extrabold leading-tight">${escapeHtml(job.businessName)}</h3>
+                            <p class="text-slate-400 text-xs mt-1 font-medium">${escapeHtml(job.businessType)}</p>
+                        </div>
+                    </div>
 
-        // --- 7. EMPLOYER PORTAL LOGIC ---
-        function toggleSecondJobForm() {
-            if (hasSecondJob.checked) {
-                job2ConfigContainer.classList.remove('hidden');
-                empJob2Name.setAttribute('required', 'true');
-                empJob2Rate.setAttribute('required', 'true');
-            } else {
-                job2ConfigContainer.classList.add('hidden');
-                empJob2Name.removeAttribute('required');
-                empJob2Rate.removeAttribute('required');
-            }
-        }
-
-        // Add Employee Submission
-        employeeForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            const nameVal = newEmpName.value.trim();
-            const j1Name = empJob1Name.value.trim();
-            const j1Rate = parseFloat(empJob1Rate.value);
-
-            if (!nameVal || !j1Name || isNaN(j1Rate)) {
-                showToast("Παρακαλώ συμπληρώστε τα υποχρεωτικά πεδία.", "error");
-                return;
-            }
-
-            const has2 = hasSecondJob.checked;
-            const j2Name = has2 ? empJob2Name.value.trim() : "";
-            const j2Rate = has2 ? parseFloat(empJob2Rate.value) : 0;
-
-            if (has2 && (!j2Name || isNaN(j2Rate))) {
-                showToast("Παρακαλώ συμπληρώστε τα στοιχεία της 2ης δουλειάς.", "error");
-                return;
-            }
-
-            // Create Profile
-            const newEmp = {
-                id: "emp-" + Date.now(),
-                name: nameVal,
-                job1Name: j1Name,
-                job1Rate: j1Rate,
-                job2Active: has2,
-                job2Name: j2Name,
-                job2Rate: j2Rate
-            };
-
-            employees.push(newEmp);
-            saveDatabase();
-            
-            // Clean UI Form
-            newEmpName.value = '';
-            empJob1Name.value = '';
-            empJob1Rate.value = '';
-            hasSecondJob.checked = false;
-            toggleSecondJobForm();
-            empJob2Name.value = '';
-            empJob2Rate.value = '';
-
-            // Update UI elements
-            populateEmployeeDropdowns();
-            renderEmployerDashboard();
-            showToast(`Ο εργαζόμενος ${nameVal} προστέθηκε!`, "success");
-        });
-
-        function populateEmployeeDropdowns() {
-            // 1. Employer Add Shift Dropdown
-            shiftEmpSelect.innerHTML = '<option value="">-- Επιλέξτε Εργαζόμενο --</option>';
-            // 2. Employer Filter Dropdown
-            const filterSelect = document.getElementById('employerFilterSelect');
-            filterSelect.innerHTML = '<option value="all">Όλοι οι Εργαζόμενοι</option>';
-            // 3. Employee View Selector
-            employeeActiveSelect.innerHTML = '<option value="">-- Επιλέξτε το όνομά σας --</option>';
-
-            employees.forEach(emp => {
-                const opt1 = new Option(emp.name, emp.id);
-                shiftEmpSelect.add(opt1);
-
-                const opt2 = new Option(emp.name, emp.id);
-                filterSelect.add(opt2);
-
-                const opt3 = new Option(emp.name, emp.id);
-                employeeActiveSelect.add(opt3);
+                    <div class="pt-4 border-t border-slate-900 grid grid-cols-2 gap-2">
+                        <div>
+                            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Αποδοχές</span>
+                            <span class="text-emerald-400 font-black text-lg">${totalEarned.toFixed(2)} €</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Καταγραφές</span>
+                            <span class="text-slate-300 font-extrabold text-lg">${job.entries.length}</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
             });
 
-            document.getElementById('statTotalEmployees').textContent = employees.length;
-        }
-
-        function handleEmployerEmpChange() {
-            const empId = shiftEmpSelect.value;
-            if (!empId) {
-                employerJobSelectContainer.classList.add('hidden');
-                return;
-            }
-
-            const emp = employees.find(e => e.id === empId);
-            if (!emp) return;
-
-            // Update interactive custom radios
-            document.getElementById('empJob1Text').textContent = emp.job1Name;
-            document.getElementById('empJob1RateText').textContent = `${emp.job1Rate.toFixed(2)}€/ώρα`;
-
-            if (emp.job2Active) {
-                employerJobSelectContainer.classList.remove('hidden');
-                document.getElementById('empJob2Label').classList.remove('hidden');
-                document.getElementById('empJob2Text').textContent = emp.job2Name;
-                document.getElementById('empJob2RateText').textContent = `${emp.job2Rate.toFixed(2)}€/ώρα`;
+            // Handle security banner display
+            const banner = document.getElementById('securityPromoBanner');
+            if (state.security.hasPin) {
+                banner.classList.add('hidden');
             } else {
-                employerJobSelectContainer.classList.remove('hidden');
-                document.getElementById('empJob2Label').classList.add('hidden');
-                // Select job1 by default
-                document.querySelector('input[name="empJobSelect"][value="job1"]').checked = true;
+                banner.classList.remove('hidden');
             }
 
-            // Simple active borders logic
-            setupEmployerCustomRadios();
+            lucide.createIcons();
         }
 
-        function setupEmployerCustomRadios() {
-            const r1 = document.getElementById('empJob1Label');
-            const r2 = document.getElementById('empJob2Label');
-            const radio1 = document.querySelector('input[name="empJobSelect"][value="job1"]');
-            const radio2 = document.querySelector('input[name="empJobSelect"][value="job2"]');
+        // --- 7. MODAL: ADD JOB CONTROL ---
+        function openAddJobModal() {
+            document.getElementById('addJobModal').classList.remove('hidden');
+            document.getElementById('addJobModal').classList.add('flex');
+            setTimeout(() => {
+                document.getElementById('addJobModal').firstElementChild.classList.remove('scale-95');
+                document.getElementById('addJobModal').firstElementChild.classList.add('scale-100');
+            }, 10);
+        }
 
-            function updateBorders() {
-                if (radio1.checked) {
-                    r1.className = "border-2 border-indigo-500 p-2 rounded-xl text-xs cursor-pointer flex flex-col justify-between bg-indigo-50/50";
-                    r2.className = "border border-slate-200 p-2 rounded-xl text-xs cursor-pointer flex flex-col justify-between hover:bg-slate-50";
-                } else if (radio2.checked) {
-                    r1.className = "border border-slate-200 p-2 rounded-xl text-xs cursor-pointer flex flex-col justify-between hover:bg-slate-50";
-                    r2.className = "border-2 border-indigo-500 p-2 rounded-xl text-xs cursor-pointer flex flex-col justify-between bg-indigo-50/50";
-                }
+        function closeAddJobModal() {
+            document.getElementById('addJobModal').firstElementChild.classList.remove('scale-100');
+            document.getElementById('addJobModal').firstElementChild.classList.add('scale-95');
+            setTimeout(() => {
+                document.getElementById('addJobModal').classList.remove('flex');
+                document.getElementById('addJobModal').classList.add('hidden');
+            }, 150);
+            document.getElementById('addJobForm').reset();
+            updatePayTypeUI();
+        }
+
+        function updatePayTypeUI() {
+            const payType = document.querySelector('input[name="jobPayType"]:checked').value;
+            const optHourly = document.getElementById('optHourlyLabel');
+            const optPiece = document.getElementById('optPieceLabel');
+            const optContract = document.getElementById('optContractLabel');
+            const pieceUnitNameContainer = document.getElementById('pieceUnitNameContainer');
+
+            // Reset borders
+            optHourly.className = "border border-slate-800 p-3 rounded-xl cursor-pointer flex flex-col justify-between hover:bg-slate-800";
+            optPiece.className = "border border-slate-800 p-3 rounded-xl cursor-pointer flex flex-col justify-between hover:bg-slate-800";
+            optContract.className = "border border-slate-800 p-3 rounded-xl cursor-pointer flex flex-col justify-between hover:bg-slate-800 col-span-2";
+
+            // Add accent color to selected
+            if (payType === 'hourly') {
+                optHourly.className = "border-2 border-indigo-500 bg-indigo-500/5 p-3 rounded-xl cursor-pointer flex flex-col justify-between hover:bg-slate-800";
+                pieceUnitNameContainer.classList.add('hidden');
+            } else if (payType === 'piece') {
+                optPiece.className = "border-2 border-emerald-500 bg-emerald-500/5 p-3 rounded-xl cursor-pointer flex flex-col justify-between hover:bg-slate-800";
+                pieceUnitNameContainer.classList.remove('hidden');
+            } else if (payType === 'contract') {
+                optContract.className = "border-2 border-amber-500 bg-amber-500/5 p-3 rounded-xl cursor-pointer flex flex-col justify-between hover:bg-slate-800 col-span-2";
+                pieceUnitNameContainer.classList.add('hidden');
             }
-
-            r1.onclick = () => { radio1.checked = true; updateBorders(); };
-            r2.onclick = () => { radio2.checked = true; updateBorders(); };
-            updateBorders();
         }
 
-        // Employer Submit Shift
-        employerShiftForm.addEventListener('submit', function(e) {
+        function handleAddJobSubmit(e) {
             e.preventDefault();
-            const empId = shiftEmpSelect.value;
-            if (!empId) {
-                showToast("Επιλέξτε έναν εργαζόμενο.", "error");
-                return;
-            }
+            const bName = document.getElementById('jobBusinessName').value.trim();
+            const bType = document.getElementById('jobBusinessType').value.trim();
+            const payType = document.querySelector('input[name="jobPayType"]:checked').value;
+            const unitName = document.getElementById('jobUnitName').value.trim() || 'Τεμάχιο';
 
-            const emp = employees.find(x => x.id === empId);
-            if (!emp) return;
-
-            // Calculate selected Job Type
-            const jobType = document.querySelector('input[name="empJobSelect"]:checked').value;
-            const jobName = jobType === 'job1' ? emp.job1Name : emp.job2Name;
-            const rate = jobType === 'job1' ? emp.job1Rate : emp.job2Rate;
-
-            const chIn = empShiftIn.value;
-            const chOut = empShiftOut.value;
-            const sDate = empShiftDate.value;
-
-            if (!chIn || !chOut || !sDate) {
-                showToast("Συμπληρώστε σωστά ώρες και ημερομηνία.", "error");
-                return;
-            }
-
-            const calculatedHours = calculateHours(chIn, chOut);
-            const totalEarned = calculatedHours * rate;
-
-            const newShift = {
-                id: "shift-" + Date.now(),
-                employeeId: emp.id,
-                employeeName: emp.name,
-                jobType,
-                jobName,
-                rate,
-                checkIn: chIn,
-                checkOut: chOut,
-                date: sDate,
-                hours: calculatedHours,
-                earnings: totalEarned
+            const newJob = {
+                id: "job-" + Date.now(),
+                businessName: bName,
+                businessType: bType,
+                payType,
+                hourlyRate: payType === 'hourly' ? 8.0 : 0,
+                overtimeRate: payType === 'hourly' ? 12.0 : 0,
+                overtimeThreshold: payType === 'hourly' ? 8.0 : 0,
+                unitName: payType === 'piece' ? unitName : '',
+                unitRate: payType === 'piece' ? 1.0 : 0,
+                totalContractValue: payType === 'contract' ? 1000 : 0,
+                entries: []
             };
 
-            shifts.push(newShift);
+            state.jobs.push(newJob);
             saveDatabase();
-            renderEmployerDashboard();
-
-            // Clear form partially
-            empShiftIn.value = '';
-            empShiftOut.value = '';
-            showToast("Η βάρδια καταγράφηκε με επιτυχία!", "success");
-        });
-
-        // 24-Hour Time Math Logic
-        function calculateHours(checkIn, checkOut) {
-            const [inHours, inMinutes] = checkIn.split(':').map(Number);
-            const [outHours, outMinutes] = checkOut.split(':').map(Number);
-
-            let diffInMinutes = (outHours * 60 + outMinutes) - (inHours * 60 + inMinutes);
-
-            // Cross Midnight adjustment
-            if (diffInMinutes < 0) {
-                diffInMinutes += 24 * 60; 
-            }
-
-            return diffInMinutes / 60;
+            closeAddJobModal();
+            showToast(`Η εργασία "${bName}" δημιουργήθηκε!`, "success");
+            
+            // Redirect to newly created job detail
+            switchView('job-detail', newJob.id);
         }
 
-        // Render Employer Tables and Stats
-        function renderEmployerDashboard() {
-            const filterValue = document.getElementById('employerFilterSelect').value;
-            const tableBody = document.getElementById('employerTableBody');
-            tableBody.innerHTML = '';
-
-            let filteredShifts = shifts;
-            if (filterValue !== 'all') {
-                filteredShifts = shifts.filter(s => s.employeeId === filterValue);
+        // --- 8. VIEW: JOB DETAIL LOGIC ---
+        function renderJobDetail(jobId) {
+            const job = state.jobs.find(j => j.id === jobId);
+            if (!job) {
+                switchView('dashboard');
+                return;
             }
 
-            // Sort by Date Descending
-            filteredShifts.sort((a, b) => new Date(b.date) - new Date(a.date));
+            // Set basic details
+            document.getElementById('detailJobName').textContent = job.businessName;
+            document.getElementById('detailJobType').textContent = job.businessType;
 
-            let totalH = 0;
-            let totalE = 0;
+            // Setup appropriate badges
+            const badge = document.getElementById('detailJobBadge');
+            badge.textContent = job.payType === 'hourly' ? 'ΩΡΟΜΙΣΘΙΑ' : (job.payType === 'piece' ? `ΜΕ ΤΟ ${job.unitName.toUpperCase()}` : 'ΕΡΓΟΛΑΒΙΑ');
 
-            if (filteredShifts.length === 0) {
-                tableBody.innerHTML = `
+            // Toggle dynamic configuration boxes
+            document.getElementById('cfgHourlyContainer').classList.add('hidden');
+            document.getElementById('cfgPieceContainer').classList.add('hidden');
+            document.getElementById('cfgContractContainer').classList.add('hidden');
+
+            document.getElementById('entryTimeContainer').classList.add('hidden');
+            document.getElementById('entryPieceContainer').classList.add('hidden');
+            document.getElementById('entryContractContainer').classList.add('hidden');
+
+            // Table Header customisations
+            const th2 = document.getElementById('thDetailCol2');
+            const th3 = document.getElementById('thDetailCol3');
+
+            if (job.payType === 'hourly') {
+                document.getElementById('cfgHourlyContainer').classList.remove('hidden');
+                document.getElementById('entryTimeContainer').classList.remove('hidden');
+                
+                document.getElementById('cfgHourlyRate').value = job.hourlyRate;
+                document.getElementById('cfgOvertimeRate').value = job.overtimeRate;
+                document.getElementById('cfgOvertimeThreshold').value = job.overtimeThreshold;
+
+                th2.textContent = "Ωράριο (Έναρξη - Λήξη)";
+                th3.textContent = "Ώρες Εργασίας";
+
+                document.getElementById('detailStatLabel1').textContent = "Συνολικές Ώρες";
+            } else if (job.payType === 'piece') {
+                document.getElementById('cfgPieceContainer').classList.remove('hidden');
+                document.getElementById('entryPieceContainer').classList.remove('hidden');
+
+                document.getElementById('cfgUnitRateLabel').textContent = `Τιμή ανά ${job.unitName}`;
+                document.getElementById('cfgUnitRate').value = job.unitRate;
+                document.getElementById('entryPieceLabel').textContent = `Ποσότητα (${job.unitName})`;
+
+                th2.textContent = "Καταγραφή";
+                th3.textContent = job.unitName;
+
+                document.getElementById('detailStatLabel1').textContent = `Συνολικά ${job.unitName}α`;
+            } else if (job.payType === 'contract') {
+                document.getElementById('cfgContractContainer').classList.remove('hidden');
+                document.getElementById('entryContractContainer').classList.remove('hidden');
+
+                document.getElementById('cfgContractValue').value = job.totalContractValue;
+
+                th2.textContent = "Σημείωση Πληρωμής";
+                th3.textContent = "Πρόοδος";
+
+                document.getElementById('detailStatLabel1').textContent = "Υπόλοιπο Εργολαβίας";
+            }
+
+            calculateAndRenderJobStats(job);
+            renderJobHistory(job);
+        }
+
+        function saveCurrentJobConfig() {
+            const job = state.jobs.find(j => j.id === selectedJobId);
+            if (!job) return;
+
+            if (job.payType === 'hourly') {
+                job.hourlyRate = parseFloat(document.getElementById('cfgHourlyRate').value) || 0;
+                job.overtimeRate = parseFloat(document.getElementById('cfgOvertimeRate').value) || 0;
+                job.overtimeThreshold = parseFloat(document.getElementById('cfgOvertimeThreshold').value) || 0;
+            } else if (job.payType === 'piece') {
+                job.unitRate = parseFloat(document.getElementById('cfgUnitRate').value) || 0;
+            } else if (job.payType === 'contract') {
+                job.totalContractValue = parseFloat(document.getElementById('cfgContractValue').value) || 0;
+            }
+
+            // Recalculate earnings for existing entries with new rates
+            recalcJobEntries(job);
+            saveDatabase();
+            
+            // Re-render stats
+            calculateAndRenderJobStats(job);
+            renderJobHistory(job);
+        }
+
+        function recalcJobEntries(job) {
+            job.entries.forEach(entry => {
+                if (job.payType === 'hourly') {
+                    // Update math
+                    const hours = calculateWorkedHours(entry.startTime, entry.endTime);
+                    let earned = 0;
+                    if (hours > job.overtimeThreshold) {
+                        earned = (job.overtimeThreshold * job.hourlyRate) + ((hours - job.overtimeThreshold) * job.overtimeRate);
+                    } else {
+                        earned = hours * job.hourlyRate;
+                    }
+                    entry.hours = hours;
+                    entry.earned = earned;
+                } else if (job.payType === 'piece') {
+                    entry.earned = entry.unitsCount * job.unitRate;
+                }
+                // contract mode payments are absolute values, no automatic recalculation needed
+            });
+        }
+
+        function calculateAndRenderJobStats(job) {
+            let totalEarned = 0;
+            let totalHoursOrUnits = 0;
+
+            job.entries.forEach(e => {
+                totalEarned += e.earned;
+                if (job.payType === 'hourly') {
+                    totalHoursOrUnits += e.hours;
+                } else if (job.payType === 'piece') {
+                    totalHoursOrUnits += e.unitsCount;
+                }
+            });
+
+            if (job.payType === 'contract') {
+                const remaining = job.totalContractValue - totalEarned;
+                document.getElementById('detailStatVal1').textContent = remaining.toFixed(2) + " €";
+                document.getElementById('detailStatVal2').textContent = totalEarned.toFixed(2) + " €";
+            } else {
+                document.getElementById('detailStatVal1').textContent = totalHoursOrUnits.toFixed(2);
+                document.getElementById('detailStatVal2').textContent = totalEarned.toFixed(2) + " €";
+            }
+        }
+
+        function renderJobHistory(job) {
+            const tbody = document.getElementById('detailHistoryTableBody');
+            tbody.innerHTML = '';
+
+            // Sort entries descending by date
+            const sortedEntries = [...job.entries].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (sortedEntries.length === 0) {
+                tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" class="py-12 text-center text-slate-400">
+                        <td colspan="5" class="py-12 text-center text-slate-500">
                             <div class="flex flex-col items-center justify-center gap-2">
-                                <i data-lucide="folder-open" class="w-8 h-8 text-slate-300"></i>
-                                <p class="text-xs">Δεν βρέθηκαν καταγεγραμμένες βάρδιες.</p>
+                                <i data-lucide="folder-open" class="w-8 h-8 text-slate-700"></i>
+                                <p class="text-xs">Δεν βρέθηκαν καταγεγραμμένα ημερομίσθια.</p>
                             </div>
                         </td>
                     </tr>
                 `;
-            } else {
-                filteredShifts.forEach(shift => {
-                    totalH += shift.hours;
-                    totalE += shift.earnings;
-
-                    const tr = document.createElement('tr');
-                    tr.className = "hover:bg-slate-50/70 transition duration-150";
-                    tr.innerHTML = `
-                        <td class="py-3 px-5">
-                            <span class="font-bold text-slate-900 block">${escapeHtml(shift.employeeName)}</span>
-                            <span class="text-slate-400 text-[10px] flex items-center gap-1 mt-0.5 font-medium">
-                                <i data-lucide="calendar" class="w-3 h-3"></i>
-                                ${formatDate(shift.date)}
-                            </span>
-                        </td>
-                        <td class="py-3 px-5">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${shift.jobType === 'job1' ? 'bg-indigo-50 text-indigo-700' : 'bg-teal-50 text-teal-700'}">
-                                ${escapeHtml(shift.jobName)}
-                            </span>
-                        </td>
-                        <td class="py-3 px-5 text-center text-slate-600 font-mono font-medium text-xs">
-                            ${shift.checkIn} - ${shift.checkOut}
-                        </td>
-                        <td class="py-3 px-5 text-center text-slate-900 font-bold">${shift.hours.toFixed(2)} <span class="text-[10px] text-slate-400 font-normal">ω</span></td>
-                        <td class="py-3 px-5 text-right font-bold text-slate-900 font-mono">${shift.earnings.toFixed(2)} €</td>
-                        <td class="py-3 px-5 text-center">
-                            <button onclick="triggerDeleteShift('${shift.id}')" class="text-red-500 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50 transition" title="Διαγραφή">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </td>
-                    `;
-                    tableBody.appendChild(tr);
-                });
+                return;
             }
 
-            document.getElementById('employerTotalHours').textContent = totalH.toFixed(2);
-            document.getElementById('employerTotalPayout').textContent = totalE.toFixed(2) + " €";
+            sortedEntries.forEach(entry => {
+                let col2HTML = "";
+                let col3HTML = "";
+
+                if (job.payType === 'hourly') {
+                    col2HTML = `
+                        <span class="font-mono text-xs block text-white font-bold">${entry.startTime} - ${entry.endTime}</span>
+                        ${entry.notes ? `<span class="text-slate-500 text-[11px] block mt-0.5">${escapeHtml(entry.notes)}</span>` : ''}
+                    `;
+                    col3HTML = `<span class="font-bold text-white text-sm">${entry.hours.toFixed(2)} ω</span>`;
+                } else if (job.payType === 'piece') {
+                    col2HTML = `
+                        <span class="font-bold text-slate-300 block text-xs">Καταγραφή Παραγωγής</span>
+                        ${entry.notes ? `<span class="text-slate-500 text-[11px] block mt-0.5">${escapeHtml(entry.notes)}</span>` : ''}
+                    `;
+                    col3HTML = `<span class="font-bold text-white text-sm">${entry.unitsCount.toFixed(2)}</span>`;
+                } else {
+                    col2HTML = `
+                        <span class="font-bold text-slate-300 block text-xs">Τμηματική Πληρωμή / Έσοδο</span>
+                        ${entry.notes ? `<span class="text-slate-500 text-[11px] block mt-0.5">${escapeHtml(entry.notes)}</span>` : ''}
+                    `;
+                    col3HTML = `<span class="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full uppercase">Πληρωμή</span>`;
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-900/40 transition duration-150";
+                tr.innerHTML = `
+                    <td class="py-3.5 px-5 font-semibold text-white text-xs whitespace-nowrap">
+                        ${formatDate(entry.date)}
+                    </td>
+                    <td class="py-3.5 px-5">
+                        ${col2HTML}
+                    </td>
+                    <td class="py-3.5 px-5 text-center">
+                        ${col3HTML}
+                    </td>
+                    <td class="py-3.5 px-5 text-right font-bold text-emerald-400 font-mono text-sm whitespace-nowrap">
+                        ${entry.earned.toFixed(2)} €
+                    </td>
+                    <td class="py-3.5 px-5 text-center whitespace-nowrap">
+                        <button onclick="triggerDeleteEntry('${entry.id}')" class="text-slate-500 hover:text-red-400 p-1.5 rounded-lg hover:bg-red-500/10 transition" title="Διαγραφή">
+                            <i data-lucide="trash" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
             lucide.createIcons();
         }
 
-        function triggerDeleteShift(id) {
+        // --- 9. SUBMIT NEW ENTRY LOGIC ---
+        function handleNewEntrySubmit(e) {
+            e.preventDefault();
+            const job = state.jobs.find(j => j.id === selectedJobId);
+            if (!job) return;
+
+            // Combine Date Dropdowns to string YYYY-MM-DD
+            const day = document.getElementById('entryDay').value;
+            const month = document.getElementById('entryMonth').value;
+            const year = document.getElementById('entryYear').value;
+            const sDate = `${year}-${month}-${day}`;
+
+            const notes = document.getElementById('entryNotes').value.trim();
+
+            let earned = 0;
+            let hours = 0;
+            let unitsCount = 0;
+            let contractPayout = 0;
+            let startTime = "";
+            let endTime = "";
+
+            if (job.payType === 'hourly') {
+                startTime = document.getElementById('entryStartTime').value;
+                endTime = document.getElementById('entryEndTime').value;
+                hours = calculateWorkedHours(startTime, endTime);
+                
+                if (hours > job.overtimeThreshold) {
+                    earned = (job.overtimeThreshold * job.hourlyRate) + ((hours - job.overtimeThreshold) * job.overtimeRate);
+                } else {
+                    earned = hours * job.hourlyRate;
+                }
+            } else if (job.payType === 'piece') {
+                unitsCount = parseFloat(document.getElementById('entryPieceCount').value) || 0;
+                earned = unitsCount * job.unitRate;
+            } else if (job.payType === 'contract') {
+                contractPayout = parseFloat(document.getElementById('entryContractPayout').value) || 0;
+                earned = contractPayout;
+            }
+
+            const newEntry = {
+                id: "e-" + Date.now(),
+                date: sDate,
+                startTime,
+                endTime,
+                hours,
+                earned,
+                unitsCount,
+                contractPayout,
+                notes
+            };
+
+            job.entries.push(newEntry);
+            saveDatabase();
+            showToast("Η καταγραφή προστέθηκε με επιτυχία!", "success");
+
+            // Clear inputs
+            document.getElementById('entryNotes').value = '';
+            const ePiece = document.getElementById('entryPieceCount');
+            if (ePiece) ePiece.value = '';
+            const eContract = document.getElementById('entryContractPayout');
+            if (eContract) eContract.value = '';
+
+            renderJobDetail(job.id);
+        }
+
+        function calculateWorkedHours(start, end) {
+            const [sh, sm] = start.split(':').map(Number);
+            const [eh, em] = end.split(':').map(Number);
+
+            let diffMinutes = (eh * 60 + em) - (sh * 60 + sm);
+            if (diffMinutes < 0) {
+                // Crosses midnight
+                diffMinutes += 24 * 60;
+            }
+            return diffMinutes / 60;
+        }
+
+        // Delete Shift Entry
+        function triggerDeleteEntry(entryId) {
             showConfirmModal(
-                "Διαγραφή Βάρδιας",
-                "Είστε σίγουροι ότι θέλετε να διαγράψετε οριστικά αυτή τη βάρδια;",
+                "Διαγραφή Καταγραφής",
+                "Είστε σίγουροι ότι θέλετε να διαγράψετε αυτή την καταγραφή από το ιστορικό σας;",
                 () => {
-                    shifts = shifts.filter(s => s.id !== id);
+                    const job = state.jobs.find(j => j.id === selectedJobId);
+                    if (!job) return;
+                    job.entries = job.entries.filter(e => e.id !== entryId);
                     saveDatabase();
-                    renderEmployerDashboard();
-                    handleActiveEmployeeChange();
-                    showToast("Η βάρδια διαγράφηκε επιτυχώς.", "info");
+                    renderJobDetail(job.id);
+                    showToast("Η καταγραφή διαγράφηκε.", "info");
                 }
             );
         }
 
-        // --- 8. EMPLOYEE PORTAL LOGIC ---
-        function renderEmployeeSelect() {
-            // Keep the selected state if they switch tabs and come back
-            const currentSelected = employeeActiveSelect.value;
-            populateEmployeeDropdowns();
-            employeeActiveSelect.value = currentSelected;
+        // Delete Job Profile Completely
+        function triggerDeleteJob() {
+            const job = state.jobs.find(j => j.id === selectedJobId);
+            if (!job) return;
+
+            showConfirmModal(
+                "Διαγραφή Εργασίας",
+                `ΠΡΟΣΟΧΗ: Θέλετε να διαγράψετε οριστικά την εργασία "${job.businessName}" και όλες τις καταγεγραμμένες βάρδιες; Αυτή η ενέργεια δεν αναιρείται.`,
+                () => {
+                    state.jobs = state.jobs.filter(j => j.id !== selectedJobId);
+                    saveDatabase();
+                    showToast("Η εργασία διαγράφηκε επιτυχώς.", "info");
+                    switchView('dashboard');
+                }
+            );
         }
 
-        function handleActiveEmployeeChange() {
-            const empId = employeeActiveSelect.value;
-            if (!empId) {
-                employeeActiveDashboard.classList.add('hidden');
-                employeeSelectPlaceholder.classList.remove('hidden');
-                return;
-            }
+        // --- 10. VIEW: CONSOLIDATED YEARLY REPORT ---
+        function renderConsolidatedReport() {
+            const selectedYear = document.getElementById('consolidatedYearSelect').value;
+            const tbody = document.getElementById('consolidatedTableBody');
+            tbody.innerHTML = '';
 
-            employeeActiveDashboard.classList.remove('hidden');
-            employeeSelectPlaceholder.classList.add('hidden');
+            let totalYearlyEarnings = 0;
+            let totalYearlyHours = 0;
 
-            const emp = employees.find(e => e.id === empId);
-            if (!emp) return;
+            // Prepare 12 months container
+            const months = Array.from({ length: 12 }, (_, i) => ({
+                num: String(i + 1).padStart(2, '0'),
+                name: getGreekMonthName(i),
+                earnings: 0,
+                hours: 0,
+                count: 0,
+                jobBreakdown: {} // { jobId: earnings }
+            }));
 
-            // Configure log shift options
-            const jobSection = document.getElementById('employeeJobSelectSection');
-            const singleBadge = document.getElementById('singleJobBadge');
+            // Process all entries across all jobs for the selected year
+            state.jobs.forEach(job => {
+                job.entries.forEach(entry => {
+                    const [y, m, d] = entry.date.split('-');
+                    if (y === selectedYear) {
+                        const mIdx = parseInt(m) - 1;
+                        if (mIdx >= 0 && mIdx < 12) {
+                            months[mIdx].earnings += entry.earned;
+                            months[mIdx].hours += entry.hours || 0;
+                            months[mIdx].count += 1;
 
-            if (emp.job2Active) {
-                jobSection.classList.remove('hidden');
-                singleBadge.classList.add('hidden');
+                            if (!months[mIdx].jobBreakdown[job.id]) {
+                                months[mIdx].jobBreakdown[job.id] = { name: job.businessName, earned: 0 };
+                            }
+                            months[mIdx].jobBreakdown[job.id].earned += entry.earned;
 
-                document.getElementById('empSideJob1Name').textContent = emp.job1Name;
-                document.getElementById('empSideJob1Rate').textContent = `${emp.job1Rate.toFixed(2)} €/ώρα`;
-                document.getElementById('empSideJob2Name').textContent = emp.job2Name;
-                document.getElementById('empSideJob2Rate').textContent = `${emp.job2Rate.toFixed(2)} €/ώρα`;
-            } else {
-                jobSection.classList.add('hidden');
-                singleBadge.classList.remove('hidden');
-                document.getElementById('singleJobBadgeText').textContent = `${emp.job1Name} (${emp.job1Rate.toFixed(2)} €/ώρα)`;
-                // Pre-check job1 option
-                const checkOpt = document.querySelector('input[name="employeeJobOption"][value="job1"]');
-                if (checkOpt) checkOpt.checked = true;
-            }
-
-            renderPersonalHistory(emp);
-        }
-
-        function renderPersonalHistory(emp) {
-            const tableBody = document.getElementById('personalTableBody');
-            tableBody.innerHTML = '';
-
-            const personalShifts = shifts.filter(s => s.employeeId === emp.id);
-            personalShifts.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-            let totalHours = 0;
-            let totalEarnings = 0;
-            let job1Earnings = 0;
-            let job2Earnings = 0;
-
-            if (personalShifts.length === 0) {
-                tableBody.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="py-12 text-center text-slate-400">
-                            <div class="flex flex-col items-center justify-center gap-2">
-                                <i data-lucide="check-square" class="w-8 h-8 text-slate-300"></i>
-                                <p class="text-xs">Δεν έχετε καταχωρήσει ακόμα βάρδιες.</p>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            } else {
-                personalShifts.forEach(shift => {
-                    totalHours += shift.hours;
-                    totalEarnings += shift.earnings;
-
-                    if (shift.jobType === 'job1') {
-                        job1Earnings += shift.earnings;
-                    } else {
-                        job2Earnings += shift.earnings;
+                            totalYearlyEarnings += entry.earned;
+                            totalYearlyHours += entry.hours || 0;
+                        }
                     }
-
-                    const tr = document.createElement('tr');
-                    tr.className = "hover:bg-slate-50 transition";
-                    tr.innerHTML = `
-                        <td class="py-3 px-5 font-semibold text-slate-800">
-                            ${formatDate(shift.date)}
-                        </td>
-                        <td class="py-3 px-5">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${shift.jobType === 'job1' ? 'bg-indigo-50 text-indigo-700' : 'bg-teal-50 text-teal-700'}">
-                                ${escapeHtml(shift.jobName)}
-                            </span>
-                            <span class="block text-[10px] text-slate-400 mt-0.5">${shift.checkIn} - ${shift.checkOut}</span>
-                        </td>
-                        <td class="py-3 px-5 text-center font-bold text-slate-800">
-                            ${shift.hours.toFixed(2)} ω
-                        </td>
-                        <td class="py-3 px-5 text-center text-slate-500 font-mono">
-                            ${shift.rate.toFixed(2)} €
-                        </td>
-                        <td class="py-3 px-5 text-right font-bold text-emerald-600 font-mono">
-                            ${shift.earnings.toFixed(2)} €
-                        </td>
-                        <td class="py-3 px-5 text-center">
-                            <button onclick="triggerDeleteShift('${shift.id}')" class="text-red-400 hover:text-red-600 p-1 rounded-lg transition">
-                                <i data-lucide="x-circle" class="w-4 h-4"></i>
-                            </button>
-                        </td>
-                    `;
-                    tableBody.appendChild(tr);
                 });
-            }
+            });
 
-            // Stats update
-            document.getElementById('personalTotalHours').textContent = totalHours.toFixed(2);
-            document.getElementById('personalTotalEarnings').textContent = totalEarnings.toFixed(2) + " €";
+            // Populate Table
+            months.forEach(m => {
+                let primaryJobText = "Καμία καταγραφή";
+                let maxEarned = 0;
 
-            // Breakdown card configurations
-            document.getElementById('breakdownJob1Name').textContent = emp.job1Name + ":";
-            document.getElementById('breakdownJob1Sum').textContent = job1Earnings.toFixed(2) + " €";
+                Object.keys(m.jobBreakdown).forEach(jId => {
+                    if (m.jobBreakdown[jId].earned > maxEarned) {
+                        maxEarned = m.jobBreakdown[jId].earned;
+                        primaryJobText = `${m.jobBreakdown[jId].name} (${maxEarned.toFixed(2)} €)`;
+                    }
+                });
 
-            const bRow2 = document.getElementById('breakdownJob2Row');
-            if (emp.job2Active) {
-                bRow2.classList.remove('hidden');
-                document.getElementById('breakdownJob2Name').textContent = emp.job2Name + ":";
-                document.getElementById('breakdownJob2Sum').textContent = job2Earnings.toFixed(2) + " €";
-            } else {
-                bRow2.classList.add('hidden');
-            }
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-900/40 transition duration-150";
+                tr.innerHTML = `
+                    <td class="py-3 px-5 font-bold text-white text-xs sm:text-sm">
+                        ${m.name}
+                    </td>
+                    <td class="py-3 px-5 text-center text-slate-300 font-medium">
+                        ${m.count}
+                    </td>
+                    <td class="py-3 px-5 text-center text-slate-300 font-mono font-bold">
+                        ${m.hours.toFixed(2)} ω
+                    </td>
+                    <td class="py-3 px-5 text-right font-black text-emerald-400 font-mono">
+                        ${m.earnings.toFixed(2)} €
+                    </td>
+                    <td class="py-3 px-5 text-slate-400 text-xs font-semibold">
+                        ${escapeHtml(primaryJobText)}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
 
-            lucide.createIcons();
+            // Update Header Stats
+            document.getElementById('conTotalEarnings').textContent = totalYearlyEarnings.toFixed(2) + " €";
+            document.getElementById('conTotalHours').textContent = totalYearlyHours.toFixed(2);
+            document.getElementById('conActiveJobsCount').textContent = state.jobs.length;
         }
 
-        // Employee Shift Submission
-        employeeShiftFormEl.addEventListener('submit', function(e) {
-            e.preventDefault();
-            const empId = employeeActiveSelect.value;
-            const emp = employees.find(x => x.id === empId);
-            if (!emp) return;
+        function getGreekMonthName(idx) {
+            const months = [
+                "Ιανουάριος", "Φεβρουάριος", "Μάρτιος", "Απρίλιος", "Μάιος", "Ιούνιος",
+                "Ιούλιος", "Αύγουστος", "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος"
+            ];
+            return months[idx];
+        }
 
-            let jobType = 'job1';
-            if (emp.job2Active) {
-                jobType = document.querySelector('input[name="employeeJobOption"]:checked').value;
+        // --- 11. VIEW: SETTINGS & BACKUP HANDLING ---
+        function renderSettings() {
+            const setPin = document.getElementById('setPinInput');
+            const setPhrase = document.getElementById('setPhraseInput');
+            const clearBtn = document.getElementById('clearSecurityBtn');
+
+            if (state.security.hasPin) {
+                setPin.placeholder = "••••";
+                setPhrase.value = state.security.recoveryPhrase;
+                clearBtn.classList.remove('hidden');
+            } else {
+                setPin.placeholder = "Εισάγετε 4 νούμερα";
+                setPin.value = "";
+                setPhrase.value = "";
+                clearBtn.classList.add('hidden');
             }
+        }
 
-            const jobName = jobType === 'job1' ? emp.job1Name : emp.job2Name;
-            const rate = jobType === 'job1' ? emp.job1Rate : emp.job2Rate;
+        function savePinSecurity() {
+            const pinVal = document.getElementById('setPinInput').value.trim();
+            const phraseVal = document.getElementById('setPhraseInput').value.trim();
 
-            const chIn = employeeShiftIn.value;
-            const chOut = employeeShiftOut.value;
-            const sDate = employeeShiftDate.value;
-
-            if (!chIn || !chOut || !sDate) {
-                showToast("Συμπληρώστε σωστά όλα τα πεδία.", "error");
+            if (!phraseVal) {
+                showToast("Η φράση κλειδί είναι υποχρεωτική!", "error");
                 return;
             }
 
-            const calculatedHours = calculateHours(chIn, chOut);
-            const totalEarned = calculatedHours * rate;
-
-            const newShift = {
-                id: "shift-" + Date.now(),
-                employeeId: emp.id,
-                employeeName: emp.name,
-                jobType,
-                jobName,
-                rate,
-                checkIn: chIn,
-                checkOut: chOut,
-                date: sDate,
-                hours: calculatedHours,
-                earnings: totalEarned
-            };
-
-            shifts.push(newShift);
-            saveDatabase();
-            
-            // Render updates
-            renderPersonalHistory(emp);
-
-            // Clean inputs
-            employeeShiftIn.value = '';
-            employeeShiftOut.value = '';
-
-            showToast("Η βάρδια σας καταχωρήθηκε επιτυχώς!", "success");
-        });
-
-        // --- 9. UTILITY & UI FUNCTIONS ---
-        function showToast(message, type = 'success') {
-            toastMessage.textContent = message;
-            
-            if (type === 'success') {
-                toast.className = "fixed bottom-5 right-5 bg-emerald-600 text-white px-4 py-3.5 rounded-xl shadow-2xl flex items-center gap-2.5 transform translate-y-0 opacity-100 transition-all duration-300 z-50";
-                toastIcon.setAttribute('data-lucide', 'check-circle2');
-            } else if (type === 'error') {
-                toast.className = "fixed bottom-5 right-5 bg-red-600 text-white px-4 py-3.5 rounded-xl shadow-2xl flex items-center gap-2.5 transform translate-y-0 opacity-100 transition-all duration-300 z-50";
-                toastIcon.setAttribute('data-lucide', 'alert-octagon');
-            } else {
-                toast.className = "fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3.5 rounded-xl shadow-2xl flex items-center gap-2.5 transform translate-y-0 opacity-100 transition-all duration-300 z-50";
-                toastIcon.setAttribute('data-lucide', 'info');
+            if (pinVal.length > 0 && pinVal.length !== 4) {
+                showToast("Το PIN πρέπει να είναι ακριβώς 4 ψηφία!", "error");
+                return;
             }
-            
-            lucide.createIcons();
 
-            setTimeout(() => {
-                toast.className = "fixed bottom-5 right-5 bg-slate-950 text-white px-4 py-3.5 rounded-xl shadow-2xl flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50";
-            }, 3000);
+            if (pinVal.length === 4) {
+                // Simple Hash simulation for demo
+                state.security.pinHash = btoa(pinVal);
+                state.security.hasPin = true;
+                state.security.isLocked = false;
+            }
+
+            state.security.recoveryPhrase = phraseVal;
+            saveDatabase();
+            showToast("Οι ρυθμίσεις ασφαλείας αποθηκεύτηκαν!", "success");
+            renderApp();
         }
 
-        // Custom Confirm Modal Handler
+        function clearPinSecurityPermanently() {
+            showConfirmModal(
+                "Απενεργοποίηση PIN",
+                "Είστε σίγουροι ότι θέλετε να καταργήσετε το κλείδωμα PIN; Τα δεδομένα σας δεν θα προστατεύονται πλέον.",
+                () => {
+                    state.security.hasPin = false;
+                    state.security.pinHash = "";
+                    state.security.recoveryPhrase = "";
+                    state.security.isLocked = false;
+                    saveDatabase();
+                    showToast("Η ασφάλεια PIN απενεργοποιήθηκε.", "info");
+                    renderApp();
+                }
+            );
+        }
+
+        // LOCKING INTERNALS
+        function lockAppManually() {
+            if (state.security.hasPin) {
+                state.security.isLocked = true;
+                saveDatabase();
+                showLockScreen();
+            }
+        }
+
+        function showLockScreen() {
+            currentPinAttempt = "";
+            document.getElementById('lockScreen').classList.remove('hidden');
+            document.getElementById('appContainer').classList.add('pointer-events-none', 'blur-md');
+            updatePinDots();
+        }
+
+        function pressPinKey(num) {
+            if (currentPinAttempt.length < 4) {
+                currentPinAttempt += num;
+                updatePinDots();
+            }
+
+            if (currentPinAttempt.length === 4) {
+                verifyPinAttempt();
+            }
+        }
+
+        function updatePinDots() {
+            for (let i = 0; i < 4; i++) {
+                const dot = document.getElementById(`pinDot${i}`);
+                if (i < currentPinAttempt.length) {
+                    dot.className = "w-4 h-4 rounded-full border-2 border-indigo-500 bg-indigo-500 shadow-md shadow-indigo-500/50 scale-110 transition-all duration-150";
+                } else {
+                    dot.className = "w-4 h-4 rounded-full border-2 border-slate-700 bg-transparent transition-all duration-150";
+                }
+            }
+        }
+
+        function clearPin() {
+            currentPinAttempt = "";
+            updatePinDots();
+        }
+
+        function backspacePin() {
+            currentPinAttempt = currentPinAttempt.slice(0, -1);
+            updatePinDots();
+        }
+
+        function verifyPinAttempt() {
+            const hashedAttempt = btoa(currentPinAttempt);
+            if (hashedAttempt === state.security.pinHash) {
+                state.security.isLocked = false;
+                saveDatabase();
+                document.getElementById('lockScreen').classList.add('hidden');
+                document.getElementById('appContainer').classList.remove('pointer-events-none', 'blur-md');
+                showToast("Επιτυχές Ξεκλείδωμα!", "success");
+                renderApp();
+            } else {
+                showToast("Λάθος PIN. Δοκιμάστε ξανά.", "error");
+                clearPin();
+            }
+        }
+
+        // PIN RECOVERY
+        function showRecoveryModal() {
+            document.getElementById('recoveryErrorMsg').classList.add('hidden');
+            document.getElementById('recoveryAnswerInput').value = '';
+            document.getElementById('recoveryModal').classList.remove('hidden');
+            document.getElementById('recoveryModal').classList.add('flex');
+        }
+
+        function closeRecoveryModal() {
+            document.getElementById('recoveryModal').classList.remove('flex');
+            document.getElementById('recoveryModal').classList.add('hidden');
+        }
+
+        function attemptRecovery() {
+            const answer = document.getElementById('recoveryAnswerInput').value.trim();
+            if (answer.toLowerCase() === state.security.recoveryPhrase.toLowerCase()) {
+                // Recovered! Reset pin protection
+                state.security.hasPin = false;
+                state.security.pinHash = "";
+                state.security.recoveryPhrase = "";
+                state.security.isLocked = false;
+                saveDatabase();
+                closeRecoveryModal();
+                document.getElementById('lockScreen').classList.add('hidden');
+                document.getElementById('appContainer').classList.remove('pointer-events-none', 'blur-md');
+                showToast("Η ασφάλεια επαναφέρθηκε επιτυχώς!", "success");
+                renderApp();
+            } else {
+                document.getElementById('recoveryErrorMsg').classList.remove('hidden');
+            }
+        }
+
+
+        // --- 12. DATA EXPORT & IMPORT (JSON BACKUP) ---
+        function exportBackupData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
+            const dlAnchorElem = document.createElement('a');
+            dlAnchorElem.setAttribute("href", dataStr);
+            dlAnchorElem.setAttribute("download", `Ypologistis_Apodoxon_Backup_${new Date().toISOString().slice(0,10)}.json`);
+            dlAnchorElem.click();
+            showToast("Το Backup εξήχθη επιτυχώς!", "success");
+        }
+
+        function importBackupData(event) {
+            const input = event.target;
+            const reader = new FileReader();
+            reader.onload = function() {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    if (parsed && typeof parsed === 'object' && parsed.jobs) {
+                        state = parsed;
+                        saveDatabase();
+                        showToast("Επιτυχής εισαγωγή αντιγράφου ασφαλείας!", "success");
+                        renderApp();
+                    } else {
+                        showToast("Μη έγκυρο αρχείο αντιγράφου ασφαλείας.", "error");
+                    }
+                } catch (e) {
+                    showToast("Σφάλμα κατά την ανάγνωση του αρχείου.", "error");
+                }
+            };
+            if (input.files && input.files[0]) {
+                reader.readAsText(input.files[0]);
+            }
+        }
+
+        function triggerFullReset() {
+            showConfirmModal(
+                "Ολική Διαγραφή Δεδομένων",
+                "ΠΡΟΣΟΧΗ: Θέλετε να διαγράψετε οριστικά όλα τα δεδομένα, τις εργασίες και τα PIN σας; Αυτή η ενέργεια είναι μη αναστρέψιμη.",
+                () => {
+                    localStorage.removeItem('earnings_calculator_state');
+                    loadDatabase();
+                    showToast("Έγινε ολική επαναφορά δεδομένων.", "info");
+                    renderApp();
+                }
+            );
+        }
+
+        // --- 13. UTILITIES & UI CONTROLS ---
+        function setupDateDropdowns() {
+            const daySel = document.getElementById('entryDay');
+            const monthSel = document.getElementById('entryMonth');
+            const yearSel = document.getElementById('entryYear');
+
+            const now = new Date();
+            const currentDay = String(now.getDate()).padStart(2, '0');
+            const currentMonth = String(now.getMonth() + 1).padStart(2, '0');
+            const currentYear = String(now.getFullYear());
+
+            // Populate Days
+            for (let i = 1; i <= 31; i++) {
+                const val = String(i).padStart(2, '0');
+                daySel.add(new Option(val, val));
+            }
+            daySel.value = currentDay;
+
+            // Populate Months
+            for (let i = 1; i <= 12; i++) {
+                const val = String(i).padStart(2, '0');
+                monthSel.add(new Option(getGreekMonthName(i - 1), val));
+            }
+            monthSel.value = currentMonth;
+
+            // Populate Years
+            for (let i = now.getFullYear() - 2; i <= now.getFullYear() + 2; i++) {
+                yearSel.add(new Option(String(i), String(i)));
+            }
+            yearSel.value = currentYear;
+        }
+
         function showConfirmModal(title, message, onConfirm) {
-            confirmModalTitle.textContent = title;
-            confirmModalMessage.textContent = message;
+            document.getElementById('confirmModalTitle').textContent = title;
+            document.getElementById('confirmModalMessage').textContent = message;
             pendingAction = onConfirm;
 
-            customConfirmModal.classList.remove('hidden');
-            customConfirmModal.classList.add('flex');
-            // Animate scale in
-            customConfirmModal.firstElementChild.classList.remove('scale-95');
-            customConfirmModal.firstElementChild.classList.add('scale-100');
+            const modal = document.getElementById('customConfirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                modal.firstElementChild.classList.remove('scale-95');
+                modal.firstElementChild.classList.add('scale-100');
+            }, 10);
         }
 
         function closeConfirmModal() {
-            customConfirmModal.firstElementChild.classList.remove('scale-100');
-            customConfirmModal.firstElementChild.classList.add('scale-95');
+            const modal = document.getElementById('customConfirmModal');
+            modal.firstElementChild.classList.remove('scale-100');
+            modal.firstElementChild.classList.add('scale-95');
             setTimeout(() => {
-                customConfirmModal.classList.add('hidden');
-                customConfirmModal.classList.remove('flex');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
                 pendingAction = null;
             }, 150);
         }
 
-        confirmCancelBtn.onclick = closeConfirmModal;
-        confirmConfirmBtn.onclick = function() {
+        document.getElementById('confirmCancelBtn').onclick = closeConfirmModal;
+        document.getElementById('confirmConfirmBtn').onclick = function() {
             if (pendingAction) {
                 pendingAction();
             }
             closeConfirmModal();
         };
 
-        // Format helpers
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+            const iconContainer = document.getElementById('toastIconContainer');
+            
+            toastMsg.textContent = message;
+            
+            if (type === 'success') {
+                iconContainer.className = "p-1.5 bg-emerald-500/10 text-emerald-400 rounded-lg";
+                toastIcon.setAttribute('data-lucide', 'check-circle2');
+            } else if (type === 'error') {
+                iconContainer.className = "p-1.5 bg-red-500/10 text-red-400 rounded-lg";
+                toastIcon.setAttribute('data-lucide', 'alert-octagon');
+            } else {
+                iconContainer.className = "p-1.5 bg-indigo-500/10 text-indigo-400 rounded-lg";
+                toastIcon.setAttribute('data-lucide', 'info');
+            }
+            
+            lucide.createIcons();
+
+            toast.className = "fixed bottom-5 right-5 bg-slate-950 border border-slate-800 text-white px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-3 transform translate-y-0 opacity-100 transition-all duration-300 z-50";
+
+            setTimeout(() => {
+                toast.className = "fixed bottom-5 right-5 bg-slate-950 border border-slate-800 text-white px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50";
+            }, 3500);
+        }
+
         function formatDate(dateString) {
             const date = new Date(dateString);
             if (isNaN(date.getTime())) return dateString;
